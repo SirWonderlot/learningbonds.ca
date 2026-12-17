@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canada Education Savings Grant | LearningBonds.ca</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=2">
+  <link rel="apple-touch-icon" href="/assets/favicon-256.png?v=2">
+  <link rel="stylesheet" href="/assets/style.css?v=21">
+  <script>document.documentElement.classList.add('js')</script>
+  <style>
+    /* Program page styles, copied from grants.education (style.css v=20) */
+.prov-list { list-style: none; padding: 0; margin: 0 auto; max-width: var(--prose); display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .6rem; }
+.prov-list li { margin: 0; }
+.prov-list .btn { display: block; text-align: center; white-space: normal; font-weight: 400; }
+@media (min-width: 641px) {
+  .grants.panel > .wrap { max-width: none; margin-left: 30px; margin-right: 30px; }
+}
+@media (max-width: 640px) {
+  .grant .btn { display: block; text-align: center; white-space: normal; }
+  .grants.panel > .wrap { padding: 2.25rem 1.25rem; }
+  .prov-list { grid-template-columns: 1fr 1fr; }
+}
+.grant p b { font-weight: 600; }
+/* Province buttons: three to a row on desktop, two on phones; a short last row sits centred */
+.prov-list { display: flex; flex-wrap: wrap; justify-content: center; }
+.prov-list li { flex: 0 0 calc((100% - 1.2rem) / 3); }
+@media (max-width: 640px) { .prov-list li { flex-basis: calc((100% - .6rem) / 2); } }
+
+/* ---------- Grant page (one per grant) ---------- */
+/* Grey panel with the name and amount, then three sections: about, eligibility, how to apply.
+   Everything sits in the same column width as the cards on the home page. */
+.gp-top { margin: 12px 0 0; }
+.gp-top .gp-inner { background: #f4f4f4; padding: 3rem 1.5rem 2.75rem; }
+.gp-top .gp-inner > * { max-width: var(--prose); margin-left: auto; margin-right: auto; }
+.gp-top h1 { color: var(--ink); margin-bottom: .5rem; text-wrap: balance; }
+.gp-top p { font-size: 1.2rem; margin-bottom: 0; }
+.gp-top b, .gp-section b { font-weight: 600; }
+.gp-section { max-width: var(--prose); margin: 0 auto; padding: 2.75rem 1.25rem 0; box-sizing: content-box; }
+.gp-section + .gp-section { border-top: 0; }
+.gp-section h2 { margin-bottom: .8rem; }
+.gp-section h3 { margin: 2rem 0 .5rem; }
+.gp-section .facts { margin: .5rem 0 1.5rem; }
+.gp-section .flow { margin-top: 1rem; }
+.gp-section .flow span a { color: var(--link); }
+.limits { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.limits table { width: 100%; border-collapse: collapse; font-size: 1.05rem; }
+.limits th, .limits td { padding: .7rem 1rem; text-align: left; border-bottom: 1px solid var(--line); }
+.limits thead th { background: var(--surface); color: var(--ink); font-weight: 600; font-size: .98rem; line-height: 1.3; vertical-align: bottom; }
+.limits tbody th { font-weight: 400; }
+.limits tbody tr:last-child th, .limits tbody tr:last-child td { border-bottom: 0; }
+.apply-head { margin-top: 1.5rem !important; margin-bottom: 1rem !important; }
+.gp-section .prov-list { max-width: none; }
+.gp-source { margin: 2.5rem 0 0; padding-bottom: 3.5rem; font-size: 1rem; color: var(--muted); }
+@media (min-width: 641px) { .gp-top .gp-inner { margin: 0 30px; } }
+@media (max-width: 640px) {
+  .gp-top { margin-top: 0; }
+  .gp-top .gp-inner { padding: 2.25rem 1.25rem 2rem; }
+  .gp-top h1 { font-size: 1.9rem; }
+  .gp-section { padding: 2.25rem 1rem 0; }
+  .limits th, .limits td { padding: .6rem .6rem; }
+  .limits table { font-size: 1rem; }
+}
+.gp-section h3.first { margin-top: .25rem; }
+.gp-section .flow { max-width: none; }
+.apply-note { margin: -.5rem 0 1rem; }
+/* Bulleted list inside a fact (e.g. exempt programs) */
+.facts li ul { list-style: disc; margin: .5rem 0 0; padding-left: 1.3em; border: 0; }
+.facts li ul li { border: 0; padding: .1rem 0; }
+.after-table { margin-top: 1rem; }
+/* Province buttons in the same row share one height when a name wraps */
+.prov-list li { display: flex; }
+.prov-list .btn { flex: 1; display: flex; align-items: center; justify-content: center; }
+/* Phones: one province button per row, so no name wraps and every button is the same height */
+@media (max-width: 640px) { .prov-list li { flex-basis: 100%; } }
+
+/* Pages with only two buttons: two wider buttons so long labels stay on one line */
+@media (min-width: 641px) { .prov-list.pair li { flex-basis: calc((100% - .6rem) / 2); } }
+
+/* Plain bulleted list inside a grant page (e.g. eligible programs) */
+.gp-section ul.bullets { list-style: disc; padding-left: 1.25rem; margin: .5rem 0 1rem; }
+.gp-section ul.bullets li { margin: .25rem 0; }
+/* Province page: intro panel text */
+.gp-inner p + p { margin-top: .75rem; }
+
+.limits + .facts { margin-top: 1.25rem; }
+
+/* ---------- Program pages: colour (Todd approved 2026-12-13) ----------
+   Added by _tools/colour.py: body.gp, an icon in each section title, and card classes on the lists.
+   Pale fills with dark text; full borders only (never a coloured left bar). */
+body.gp .gp-top .gp-inner { background: #eaf2fb; }
+.gp-section h2 .ic { flex: 0 0 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.gp-section h2:has(.ic) { display: flex; align-items: center; gap: .6rem; }
+.gp-section h2 .ic svg { width: 18px; height: 18px; }
+.ic.blue { background: #dbe7f6; color: #1a4d8f; }
+.ic.green { background: #dcefe4; color: #1f7a4d; }
+.ic.red { background: #f8e1de; color: #b42318; }
+.facts.card { border: 1px solid; border-radius: var(--radius); padding: .25rem 1.25rem; }
+.facts.card > li:last-child { border-bottom: 0; }
+.facts.card.blue { background: #f3f7fc; border-color: #c9daf0; }
+.facts.card.yes { background: #f1f8f4; border-color: #b9dcc6; }
+.facts.card.no { background: #fdf3f2; border-color: #f0c7c2; }
+.facts.mark > li { position: relative; padding-left: 2rem; }
+.facts.mark > li::before { content: ""; position: absolute; left: 0; top: 1.05rem; width: 20px; height: 20px; border-radius: 50%; background-repeat: no-repeat; background-position: center; background-size: 12px; }
+.facts.yes > li::before { background-color: #1f7a4d; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.3l2.6 2.5L10 3.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.facts.no > li::before { background-color: #b42318; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 3l6 6M9 3l-6 6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+body.gp .limits { border-color: #c9daf0; }
+body.gp .limits thead th { background: #dbe7f6; }
+body.gp .limits tbody tr:nth-child(even) th, body.gp .limits tbody tr:nth-child(even) td { background: #f7fafd; }
+@media (max-width: 640px) { .facts.card { padding: .1rem 1rem; } }
+    main > .gp-section:last-child { padding-bottom: 0; }
+  </style>
+</head>
+<body class="gp">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <img src="/assets/logo-flag.png?v=2" alt="" width="40" height="40">
+        <span><span class="brand-name">LearningBonds.ca</span><span class="brand-tag">Education savings information</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/">Learning Bond</a></li>
+          <li><a href="/education-savings-grant/">Education Savings Grant</a></li>
+          <li><a href="/faq/">FAQ</a></li>
+          <li><a class="nav-tool" href="/eligibility/">Check My Eligibility</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Name and amount. Wording drafted by Claude 2026-12-17 from canada.ca (not yet approved by Todd). -->
+    <section class="gp-top">
+      <div class="gp-inner">
+        <span class="eyebrow">Federal</span>
+        <h1>Canada Education Savings Grant</h1>
+        <p>A grant from the Government of Canada that adds to the money you save in your child's Registered Education Savings Plan (RESP), up to <b>$7,200 per child</b>.</p>
+      </div>
+    </section>
+
+    <!-- 1: What the grant is -->
+    <section class="gp-section">
+      <h2><span class="ic blue"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="5" r="1.4" fill="currentColor"/><path d="M9 8.2v5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>About this grant</h2>
+      <p>The Canada Education Savings Grant (CESG) helps families save for their children's education after high school. For every dollar you contribute to your child's RESP, the Government of Canada adds a percentage, and the grant is deposited directly into the RESP.</p>
+      <ul class="facts card blue">
+        <li><b>Basic grant:</b> 20% of the first $2,500 contributed each year, up to <b>$500 a year</b>, for every family regardless of income.</li>
+        <li><b>Additional grant:</b> An extra 10% or 20% of the first $500 contributed each year, depending on your adjusted family net income.</li>
+        <li><b>Unused grant room:</b> Every child who lives in Canada builds up $500 of grant room each year, even before an RESP is opened. Unused room carries forward, so up to <b>$1,000</b> in grant can be paid in one year when you catch up.</li>
+        <li><b>Lifetime maximum:</b> Up to <b>$7,200</b> per child.</li>
+        <li><b>Contributions required:</b> The grant is paid only on money you contribute to the RESP. It is deposited within 6 to 8 weeks of an eligible contribution, once the application has been processed.</li>
+        <li><b>Use of funds:</b> The grant and its growth are paid to your child as part of their education payments from the RESP when they go on to post-secondary education. If your child does not pursue post-secondary education, the grant is returned to the Government of Canada.</li>
+      </ul>
+
+      <h3>Additional grant by family income (2026)</h3>
+      <ul class="facts card blue">
+        <li><b>Less than $58,523:</b> An additional 20% of the first $500 contributed, for a total of up to <b>$600 a year</b>.</li>
+        <li><b>$58,523 to $117,045:</b> An additional 10% of the first $500 contributed, for a total of up to <b>$550 a year</b>.</li>
+        <li><b>More than $117,045:</b> The basic grant only, up to <b>$500 a year</b>.</li>
+      </ul>
+    </section>
+
+    <!-- 2: Eligibility requirements -->
+    <section class="gp-section">
+      <h2><span class="ic green"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.6 3.4L14.5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Eligibility requirements</h2>
+      <h3 class="first">Who is eligible</h3>
+      <p>To receive the grant, the child must meet the following requirements:</p>
+      <ul class="facts card yes mark">
+        <li><b>Age:</b> The child must be 17 years old or younger. The grant can be paid until the end of the calendar year in which the child turns 17.</li>
+        <li><b>Residency:</b> The child must be a resident of Canada at the time each contribution is made.</li>
+        <li><b>Social Insurance Number (SIN):</b> The child must have a valid Social Insurance Number.</li>
+        <li><b>Registered Education Savings Plan (RESP):</b> The child must be named as the beneficiary of an RESP.</li>
+        <li><b>Children aged 16 and 17:</b> The grant can only be paid if, before the end of the calendar year in which the child turned 15, at least $2,000 was contributed to the RESP and not withdrawn, or at least $100 a year was contributed and not withdrawn in any four earlier years.</li>
+      </ul>
+
+      <h3>Who is not eligible</h3>
+      <ul class="facts card no mark">
+        <li><b>Children over the age limit:</b> No grant is paid after the end of the calendar year in which the child turns 17.</li>
+        <li><b>Children aged 16 and 17 without earlier savings:</b> Children who do not meet either of the contribution conditions above before the end of the year they turned 15.</li>
+        <li><b>Non-residents:</b> Contributions made while the child is not a resident of Canada do not earn the grant.</li>
+      </ul>
+    </section>
+
+    <!-- 3: How to apply -->
+    <section class="gp-section">
+      <h2><span class="ic red"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9h10M9.5 4.5L14 9l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>How to apply</h2>
+      <ol class="flow">
+        <li><b>Get a Social Insurance Number</b><span>Your child needs a Social Insurance Number, and so do you if you do not already have one.</span></li>
+        <li><b>Open an RESP</b><span>Open an RESP with an RESP provider and name your child as the beneficiary. You do not need a bank account to open an RESP.</span></li>
+        <li><b>Apply for the grant</b><span>When you open the RESP, your provider will help you apply for the Canada Education Savings Grant, the Canada Learning Bond and any provincial grants at the same time.</span></li>
+        <li><b>Contribute to the RESP</b><span>The grant is paid on the money you contribute. It is deposited into your child's RESP within 6 to 8 weeks of an eligible contribution.</span></li>
+      </ol>
+      <h3 class="apply-head">Ontario and British Columbia</h3>
+      <p class="apply-note">We can help you open an RESP and apply for the Canada Education Savings Grant and the Canada Learning Bond. There is no cost to apply.</p>
+      <ul class="prov-list pair">
+        <li><a class="btn" href="/apply/">Start your application</a></li>
+        <li><a class="btn btn-line" href="/eligibility/">Check eligibility for the Canada Learning Bond</a></li>
+      </ul>
+      <h3 class="apply-head">All other provinces and territories</h3>
+      <p class="apply-note">The Government of Canada explains how to open an RESP and apply, and lists RESP providers.</p>
+      <ul class="prov-list pair">
+        <li><a class="btn btn-line" href="https://www.canada.ca/en/services/benefits/education/education-savings/opening-plan.html" target="_blank" rel="noopener">Open an RESP and apply</a></li>
+        <li><a class="btn btn-line" href="https://www.canada.ca/en/employment-social-development/programs/canada-education-savings/resp-promoters-list.html" target="_blank" rel="noopener">List of RESP providers</a></li>
+      </ul>
+      <p class="gp-source">Source: <a href="https://www.canada.ca/en/services/benefits/education/education-savings/savings-grant.html" target="_blank" rel="noopener">Government of Canada</a> | <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-education-savings-plans-resps/canada-education-savings-programs-cesp/canada-education-savings-grant-cesg.html" target="_blank" rel="noopener">Canada Revenue Agency</a> | Information reviewed December 2026.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <div class="footer-brand"><img src="/assets/logo-flag.png?v=2" alt="" width="32" height="32"> LearningBonds.ca</div>
+          <p>An education savings resource that helps Canadian families access the Canada Learning Bond and other government education savings grants their children may be eligible to receive.</p>
+        </div>
+        <div>
+          <h2>Resources</h2>
+          <ul>
+            <li><a href="/eligibility/">Check My Eligibility</a></li>
+            <li><a href="/">Canada Learning Bond</a></li>
+            <li><a href="/education-savings-grant/">Education Savings Grant</a></li>
+            <li><a href="/faq/">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>About</h2>
+          <ul>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/privacy-policy/">Privacy</a></li>
+            <li><a href="/terms-of-use/">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; LearningBonds.ca 2026</p>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var b = document.querySelector('.nav-toggle'), n = document.getElementById('site-nav');
+      if (!b || !n) return;
+      b.addEventListener('click', function () {
+        var open = n.classList.toggle('open');
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    })();
+  </script>
+</body>
+</html>
