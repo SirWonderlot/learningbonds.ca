@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start your application | LearningBonds.ca</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=2">
+  <link rel="apple-touch-icon" href="/assets/favicon-256.png?v=2">
+  <link rel="stylesheet" href="/assets/style.css?v=21">
+  <script>document.documentElement.classList.add('js')</script>
+  <style>
+    .text-in { font: inherit; font-size: 1.05rem; min-height: 46px; padding: .55rem .7rem; border: 1px solid #b8c3ce; border-radius: 8px; color: var(--ink); width: 100%; max-width: 360px; box-sizing: border-box; }
+    .text-in:focus { outline: 3px solid var(--note-line); outline-offset: 1px; border-color: var(--link); }
+    .field + .field { margin-top: .9rem; }
+    .field label { margin-bottom: .4rem; }
+    .child-head, .child-row { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: .5rem; align-items: center; }
+    .child-head { margin: 0 0 .35rem; }
+    .child-head span { font-size: .9rem; color: var(--muted); }
+    .child-row + .child-row { margin-top: .5rem; }
+    .child-row .text-in, .child-row .select { max-width: none; }
+    .example { background: #f5f5f7; border-radius: 10px; padding: .85rem 1rem; margin: 0 0 .9rem; color: var(--ink); }
+    .example .ex-label { color: var(--accent); margin-bottom: .35rem; }
+    .ex-row { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; }
+    .ex-row + .ex-row { border-top: 1px solid #dfe3e8; }
+    .example p { margin: 0; }
+    .sec-title { font: inherit; font-weight: 600; letter-spacing: normal; color: var(--accent); margin: 0 0 .35rem; }
+    .lines p { margin: 0; }
+    .lines p + p { margin-top: .5rem; }
+    /* Opens under Continue, on the same page */
+    .next { display: grid; grid-template-rows: 0fr; visibility: hidden; scroll-margin-top: .5rem; color: var(--ink); }
+    .next.open { grid-template-rows: 1fr; visibility: visible; }
+    .next-in { overflow: hidden; min-height: 0; }
+    .next-body { margin-top: 1.4rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+    #next-title:focus { outline: none; }
+    .why-lead { margin: 0 0 .5rem; }
+    .why { margin: 0 0 1.5rem; }
+    .send-error { color: var(--accent); margin: .75rem 0 0; }
+    /* Required fields left empty: red border, like the GAP enrolment form */
+    .quiz-q.missing { background: var(--fail-bg); border: 1px solid #e39a91; border-radius: var(--radius); padding: 1.1rem .6rem; margin: .5rem -.6rem; }
+    .select.bad, .text-in.bad, .quiz-options.bad .quiz-opt { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .field-err { color: var(--accent); font-size: .95rem; margin: .35rem 0 0; }
+    .req-error { margin: 0 0 1rem; padding: .8rem 1rem; background: var(--fail-bg); border: 1px solid var(--fail-line); border-radius: var(--radius); color: var(--accent); }
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    /* Booking calendar (our own, in place of Calendly) */
+    .bk [hidden] { display: none !important; }
+    .bk { scroll-margin-top: .5rem; margin: 1.25rem 0 0; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .bk-main { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 1.5rem; padding: 1.2rem 1.3rem 1.3rem; }
+    .bk-month { display: flex; align-items: center; justify-content: space-between; margin: 0 0 .6rem; }
+    .bk-month h3 { margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+    .bk-nav { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--note-bg); color: var(--link); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .bk-nav:hover { background: #dce8f7; }
+    .bk-nav[disabled] { background: none; color: #b8c3ce; cursor: default; }
+    .bk-week, .bk-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; text-align: center; }
+    .bk-week span { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: .2rem 0; }
+    .bk-day { position: relative; justify-self: center; width: 100%; max-width: 48px; aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: inherit; font-size: 1rem; color: #9aa5b1; border: 0; background: none; padding: 0; }
+    button.bk-day { background: var(--note-bg); color: var(--link); font-weight: 700; cursor: pointer; }
+    button.bk-day:hover { background: #dce8f7; }
+    button.bk-day[aria-pressed="true"] { background: var(--link); color: #fff; }
+    .bk-day.today::after { content: ""; position: absolute; bottom: 6px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; }
+    .bk-tz { margin: 1rem 0 0; }
+    .bk-tz label { display: block; font-size: 1rem; color: var(--muted); margin: 0 0 .3rem; }
+    .bk-tz .select { max-width: 320px; }
+    .bk-times h3 { margin: .35rem 0 .15rem; font-size: 1.1rem; font-weight: 600; color: var(--ink); }
+    .bk-sub { margin: 0 0 .8rem; font-size: 1rem; color: var(--muted); }
+    .bk-list { display: grid; gap: .5rem; max-height: 392px; overflow-y: auto; padding: 2px; }
+    .bk-row { display: grid; grid-template-columns: 1fr; gap: .4rem; }
+    .bk-row.on { grid-template-columns: 1fr 1fr; }
+    .bk-time, .bk-go { font: inherit; font-size: 1.05rem; min-height: 48px; border-radius: 10px; cursor: pointer; }
+    .bk-time { border: 2px solid var(--link); background: #fff; color: var(--link); font-weight: 600; }
+    .bk-time:hover { background: var(--note-bg); }
+    .bk-row.on .bk-time { background: var(--muted); border-color: var(--muted); color: #fff; }
+    .bk-go { border: 0; background: var(--link); color: #fff; font-weight: 600; }
+    .bk-go:hover { background: var(--link-hover); }
+    .bk-empty { margin: 0; color: var(--muted); font-size: 1rem; }
+    .bk-done { padding: 1.6rem 1.4rem 1.5rem; text-align: center; }
+    .bk-done:focus { outline: none; }
+    .bk-check { width: 56px; height: 56px; border-radius: 50%; background: var(--pass-bg); color: #1f7a45; display: flex; align-items: center; justify-content: center; margin: 0 auto .8rem; }
+    .bk-done h3 { margin: 0 0 .2rem; font-size: 1.3rem; color: var(--ink); }
+    .bk-done .bk-what { margin: 0 auto 1rem; color: var(--accent); }
+    .bk-facts { list-style: none; padding: .9rem 1rem; margin: 0 auto 1rem; max-width: 420px; background: var(--surface); border-radius: var(--radius); text-align: left; }
+    .bk-facts li { display: flex; gap: .7rem; align-items: center; padding: .25rem 0; color: var(--ink); }
+    .bk-facts svg { flex: none; color: var(--link); }
+    .bk-done p { max-width: 420px; margin: 0 auto .9rem; }
+    .bk-done .bk-sent { text-align: left; }
+    .bk-again { font: inherit; background: none; border: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: .3rem; }
+    @media (max-width: 700px) and (prefers-reduced-motion: no-preference) { .bk-acc { transition: grid-template-rows .45s ease, visibility .45s, margin-top .45s; } }
+    @media (max-width: 700px) {
+      .bk-main { grid-template-columns: 1fr; gap: 1.1rem; padding: 1rem .9rem 1.1rem; }
+      .bk-list { grid-template-columns: 1fr 1fr; max-height: none; overflow: visible; }
+      .bk-acc { display: grid; grid-template-rows: 0fr; visibility: hidden; margin-top: -1.1rem; }
+      .bk-acc.open { grid-template-rows: 1fr; visibility: visible; margin-top: 0; }
+      .bk-acc > .bk-times { overflow: hidden; min-height: 0; }
+      .bk-row.on { grid-column: 1 / -1; }
+    }
+    @media (prefers-reduced-motion: no-preference) { .next { transition: grid-template-rows .45s ease, visibility .45s; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <img src="/assets/logo-flag.png?v=2" alt="" width="40" height="40">
+        <span><span class="brand-name">LearningBonds.ca</span><span class="brand-tag">Education savings information</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/">Learning Bond</a></li>
+          <li><a href="/education-savings-grant/">Education Savings Grant</a></li>
+          <li><a href="/faq/">FAQ</a></li>
+          <li><a class="nav-tool" href="/eligibility/">Check My Eligibility</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-intro">
+      <div class="wrap">
+        <span class="eyebrow">Applying for the CLB</span>
+        <h1>Start your application</h1>
+        <p class="lede">The Canada Learning Bond is part of the Canada Education Savings Program (CESP).</p>
+        <p class="lede">Begin by completing the form below.</p>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="wrap">
+
+        <form class="quiz-box" id="form1" novalidate>
+          <div class="quiz-q">
+            <h2 class="sec-title">Province of residence</h2>
+            <label for="province">Which <strong>province or territory</strong> do you live in?</label>
+            <p class="hint">Some programs are specific to the province of residence.</p>
+            <select class="select" id="province">
+              <option value="">Select your province or territory…</option>
+              <option>Alberta</option><option>British Columbia</option><option>Manitoba</option>
+              <option>New Brunswick</option><option>Newfoundland and Labrador</option><option>Nova Scotia</option>
+              <option>Ontario</option><option>Prince Edward Island</option><option>Quebec</option>
+              <option>Saskatchewan</option><option>Northwest Territories</option><option>Nunavut</option><option>Yukon</option>
+            </select>
+          </div>
+
+          <div class="quiz-q">
+            <h2 class="sec-title">Age of children</h2>
+            <label for="kids">How many <strong>children</strong> are you applying for?</label>
+            <select class="select" id="kids">
+              <option value="">Select a number…</option>
+              <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+            </select>
+          </div>
+
+          <div class="quiz-q" id="kids-q" hidden>
+            <p class="q">Tell us about each <strong>child</strong>.</p>
+            <p class="hint">First name and year of birth only. Your child's age determines which grants they can receive.</p>
+            <div class="child-head" aria-hidden="true"><span>First name</span><span>Year of birth</span></div>
+            <div id="child-rows"></div>
+          </div>
+
+          <div class="quiz-q" id="income-box" hidden>
+            <p class="q" id="income-q">What is your <strong>family net income</strong>?</p>
+            <div class="hint lines">
+              <p>Eligibility for the Canada Learning Bond depends on your family's net income.</p>
+              <p>You can find your net income on line 23600 of your tax return. If you have a spouse or common-law partner, their net income must also be included.</p>
+            </div>
+            <div class="quiz-options stack" id="income-opts" role="group" aria-labelledby="income-q"></div>
+          </div>
+
+          <div class="quiz-q">
+            <p class="q" id="ccb-q">Are you the parent who receives the <strong>Canada Child Benefit</strong> for these children?</p>
+            <p class="hint">The Learning Bond application is made with the parent who receives the Canada Child Benefit.</p>
+            <div class="quiz-options" role="group" aria-labelledby="ccb-q">
+              <button type="button" class="quiz-opt" aria-pressed="false">Yes</button>
+              <button type="button" class="quiz-opt" aria-pressed="false">No</button>
+            </div>
+          </div>
+
+          <div class="quiz-q">
+            <p class="q" id="resp-q">Do any of these children already have a <strong>Registered Education Savings Plan (RESP)</strong>?</p>
+            <p class="hint">Knowing whether your child already has an RESP helps us determine the appropriate next steps.</p>
+            <div class="quiz-options" role="group" aria-labelledby="resp-q">
+              <button type="button" class="quiz-opt" aria-pressed="false">Yes</button>
+              <button type="button" class="quiz-opt" aria-pressed="false">No</button>
+            </div>
+          </div>
+
+          <div class="quiz-q">
+            <p class="q" id="cesg-q">Would you also like to apply for the <strong>Canada Education Savings Grant</strong>?</p>
+            <div class="hint lines">
+              <p>This application is for the Canada Learning Bond, which requires no deposits on your part.</p>
+              <p>The Canada Education Savings Grant is the matching component of the government's education savings program.</p>
+              <p>Your child can receive up to $7,200 in grant deposits.</p>
+            </div>
+            <div class="example">
+              <p class="ex-label">For example:</p>
+              <div class="ex-row"><span>You contribute</span><span>$500 a year</span></div>
+              <div class="ex-row"><span>Grant deposit</span><span>$100 to $200 a year</span></div>
+              <div class="ex-row"><span>Total grant funding</span><span>Up to $7,200</span></div>
+            </div>
+            <div class="quiz-options" role="group" aria-labelledby="cesg-q">
+              <button type="button" class="quiz-opt" aria-pressed="false">Yes</button>
+              <button type="button" class="quiz-opt" aria-pressed="false">No</button>
+            </div>
+          </div>
+
+          <div class="quiz-q">
+            <h2 class="sec-title">Your information</h2>
+            <div class="field">
+              <label for="first-name">First name</label>
+              <input class="text-in" type="text" id="first-name" name="firstName" autocomplete="given-name">
+            </div>
+            <div class="field">
+              <label for="last-name">Last name</label>
+              <input class="text-in" type="text" id="last-name" name="lastName" autocomplete="family-name">
+            </div>
+            <div class="field">
+              <label for="email">Email address</label>
+              <input class="text-in" type="email" id="email" name="email" autocomplete="email">
+              <p class="field-err" id="email-err" hidden>Please enter a valid email address.</p>
+            </div>
+            <div class="field">
+              <label for="phone">Phone number</label>
+              <input class="text-in" type="tel" id="phone" name="phone" autocomplete="tel">
+              <p class="field-err" id="phone-err" hidden>Please enter a 10-digit phone number.</p>
+            </div>
+          </div>
+
+          <div class="quiz-actions">
+            <p class="req-error" id="req-error" role="alert" hidden>Please complete all of the required fields before continuing.</p>
+            <button class="btn btn-wide" type="submit" id="continue">Continue <span aria-hidden="true">&rarr;</span></button>
+            <p class="send-error" id="send-error" role="alert" hidden>Your answers could not be sent. Please check your connection and try again.</p>
+          </div>
+          <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+          <div class="next" id="next">
+            <div class="next-in">
+              <div class="next-body">
+                <h2 class="sec-title" id="next-title" tabindex="-1">Your next step: Application review call</h2>
+                <p class="why-lead">The purpose of this call is to:</p>
+                <ul class="why">
+                  <li>Go over the information you provided in this form</li>
+                  <li>Explain the program in more detail and answer your questions</li>
+                  <li>Assist you with the application process</li>
+                  <li>Review other government education savings programs, and assist you in applying for them if your child qualifies</li>
+                </ul>
+                <h2 class="sec-title">Schedule your Canada Education Savings Program (CESP) Review session</h2>
+                <p>A typical session takes approximately 20 minutes and is conducted over Zoom, allowing your CESP advisor to share their screen and guide you through the program.</p>
+                <p>From the calendar below, please choose a <strong>day</strong> and <strong>time</strong> that works best for you.</p>
+                <div class="bk" id="bk">
+                  <div class="bk-main" id="bk-main">
+                    <div class="bk-cal">
+                      <div class="bk-month">
+                        <button type="button" class="bk-nav" id="bk-prev" aria-label="Previous month">&lsaquo;</button>
+                        <h3 id="bk-mtitle" aria-live="polite"></h3>
+                        <button type="button" class="bk-nav" id="bk-next" aria-label="Next month">&rsaquo;</button>
+                      </div>
+                      <div class="bk-week" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+                      <div class="bk-days" id="bk-days"></div>
+                      <div class="bk-tz">
+                        <label for="bk-tz">Times are shown in:</label>
+                        <select class="select" id="bk-tz"></select>
+                      </div>
+                    </div>
+                    <div class="bk-acc" id="bk-acc"><div class="bk-times" id="bk-times" aria-live="polite"></div></div>
+                  </div>
+                  <div class="bk-done" id="bk-done" tabindex="-1" hidden>
+                    <div class="bk-check"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+                    <h3>Your session is booked</h3>
+                    <p class="bk-what">Canada Education Savings Program (CESP) Review session</p>
+                    <ul class="bk-facts">
+                      <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="bk-d-date"></span></li>
+                      <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="bk-d-time"></span></li>
+                      <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg><span>Zoom, with your CESP advisor</span></li>
+                    </ul>
+                    <p class="bk-sent">We have sent the details, the Zoom link and a calendar invite to <strong id="bk-d-email"></strong>.</p>
+                    <p><a class="bk-again" id="bk-page" href="#">View or change your session</a></p>
+                  </div>
+                </div>
+                <p class="bk-empty" id="bk-error" role="alert" hidden></p>
+              </div>
+            </div>
+          </div>
+        </form>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <div class="footer-brand"><img src="/assets/logo-flag.png?v=2" alt="" width="32" height="32"> LearningBonds.ca</div>
+          <p>An education savings resource that helps Canadian families access the Canada Learning Bond and other government education savings grants their children may be eligible to receive.</p>
+        </div>
+        <div>
+          <h2>Resources</h2>
+          <ul>
+            <li><a href="/eligibility/">Check My Eligibility</a></li>
+            <li><a href="/">Canada Learning Bond</a></li>
+            <li><a href="/education-savings-grant/">Education Savings Grant</a></li>
+            <li><a href="/faq/">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>About</h2>
+          <ul>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/privacy-policy/">Privacy</a></li>
+            <li><a href="/terms-of-use/">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; LearningBonds.ca 2026</p>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var b = document.querySelector('.nav-toggle'), n = document.getElementById('site-nav');
+      if (!b || !n) return;
+      b.addEventListener('click', function () {
+        var open = n.classList.toggle('open');
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    })();
+  </script>
+  <script src="/assets/cesp-figures.js?v=1"></script>
+  <script>
+    (function () {
+      var rows = document.getElementById('child-rows'), kidsQ = document.getElementById('kids-q');
+      var y = new Date().getFullYear(), years = '<option value="">Year</option>';
+      for (var k = y; k >= y - 20; k--) years += '<option>' + k + '</option>';
+      function draw(n) {
+        var html = '';
+        for (var i = 1; i <= n; i++) {
+          html += '<div class="child-row"><input class="text-in" type="text" aria-label="Child ' + i + ' first name" autocomplete="off">' +
+            '<select class="select" aria-label="Child ' + i + ' year of birth">' + years + '</select></div>';
+        }
+        rows.innerHTML = html; kidsQ.hidden = !n;
+        // The income ranges depend on the number of children.
+        document.getElementById('income-box').hidden = !n;
+        document.getElementById('income-opts').innerHTML = !n ? '' : CESP.bands(n).map(function (b) {
+          return '<button type="button" class="quiz-opt" data-band="' + b.key + '" aria-pressed="false">' + CESP.bandLabel(b) + '</button>'; }).join('');
+      }
+      document.getElementById('kids').addEventListener('change', function () { draw(+this.value || 0); });
+      document.querySelectorAll('.quiz-options').forEach(function (g) {
+        g.addEventListener('click', function (e) {
+          var b = e.target.closest('.quiz-opt'); if (!b) return;
+          g.querySelectorAll('.quiz-opt').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        });
+      });
+      if (/demo/.test(location.search)) {
+        document.getElementById('kids').value = '2'; draw(2);
+      }
+      var form = document.getElementById('form1'), next = document.getElementById('next');
+      var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Continue opens the next step under the questions; the answers stay where they are.
+      function openNext(instant) {
+        if (instant) next.style.transition = 'none';
+        next.classList.add('open');
+        document.getElementById('next-title').focus({ preventScroll: true });
+        setTimeout(function () { next.scrollIntoView({ block: 'start', behavior: instant || still ? 'auto' : 'smooth' }); }, instant || still ? 0 : 450);
+      }
+      // Continue sends the answers to the dashboard (once), then opens the next step.
+      // The dashboard server. ?api=local on Todd's local preview sends to a local test server instead.
+      var BASE = location.hostname === '127.0.0.1' && /api=local/.test(location.search) ? 'http://127.0.0.1:8798' : 'https://sessions.grants.education';
+      var API = BASE + '/cesp-application', sent = false;
+      var btn = document.getElementById('continue'), err = document.getElementById('send-error');
+      function val(id) { return document.getElementById(id).value.trim(); }
+      function picked(q) { var b = document.querySelector('[aria-labelledby="' + q + '"] .quiz-opt[aria-pressed="true"]'); return b ? b.textContent.trim() : ''; }
+      function answers() {
+        var inc = document.querySelector('#income-opts .quiz-opt[aria-pressed="true"]');
+        return {
+          province: val('province'),
+          children: [].map.call(document.querySelectorAll('.child-row'), function (r) { return { name: r.querySelector('input').value.trim(), year: r.querySelector('select').value }; }),
+          incomeBand: inc ? inc.getAttribute('data-band') : '', incomeLabel: inc ? inc.textContent.trim() : '',
+          ccb: picked('ccb-q'), hasResp: picked('resp-q'), wantsCesg: picked('cesg-q'),
+          firstName: val('first-name'), lastName: val('last-name'), email: val('email'), phone: val('phone'),
+          website: val('website')
+        };
+      }
+      // Every question is required. Empty ones turn red (and turn back as soon as they are filled in).
+      var reqErr = document.getElementById('req-error');
+      function mark(el, bad) { el.classList.toggle('bad', bad); return bad; }
+      function emailOk(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+      function phoneOk(v) { var d = v.replace(/\D/g, ''); return d.length === 10 || (d.length === 11 && d[0] === '1'); }
+      function check(show) {
+        var bad = [];
+        function need(el, isBad) { if (show || el.classList.contains('bad')) mark(el, isBad); if (isBad) bad.push(el); }
+        need(document.getElementById('province'), !val('province'));
+        need(document.getElementById('kids'), !val('kids'));
+        document.querySelectorAll('.child-row').forEach(function (r) {
+          need(r.querySelector('input'), !r.querySelector('input').value.trim());
+          need(r.querySelector('select'), !r.querySelector('select').value);
+        });
+        if (val('kids')) need(document.getElementById('income-opts'), !document.querySelector('#income-opts .quiz-opt[aria-pressed="true"]'));
+        ['ccb-q', 'resp-q', 'cesg-q'].forEach(function (q) { need(document.querySelector('[aria-labelledby="' + q + '"]'), !picked(q)); });
+        need(document.getElementById('first-name'), !val('first-name'));
+        need(document.getElementById('last-name'), !val('last-name'));
+        var em = val('email'), ph = val('phone');
+        need(document.getElementById('email'), !emailOk(em));
+        need(document.getElementById('phone'), !phoneOk(ph));
+        if (show || document.getElementById('email').classList.contains('bad')) document.getElementById('email-err').hidden = !em || emailOk(em);
+        if (show || document.getElementById('phone').classList.contains('bad')) document.getElementById('phone-err').hidden = !ph || phoneOk(ph);
+        form.querySelectorAll('.quiz-q').forEach(function (q) { q.classList.toggle('missing', !!q.querySelector('.bad')); });
+        if (!bad.length) reqErr.hidden = true; else if (show) reqErr.hidden = false;
+        return bad;
+      }
+      // Once marked, a field clears as soon as it is answered.
+      form.addEventListener('input', function () { if (!reqErr.hidden || form.querySelector('.bad')) check(false); });
+      form.addEventListener('change', function () { if (!reqErr.hidden || form.querySelector('.bad')) check(false); });
+      form.addEventListener('click', function (e) { if (e.target.closest('.quiz-opt')) setTimeout(function () { if (form.querySelector('.bad')) check(false); }, 0); });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (sent) { openNext(false); return; }
+        var missing = check(true);
+        if (missing.length) {
+          var first = missing[0].closest('.quiz-q') || missing[0];
+          first.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+          return;
+        }
+        btn.disabled = true; err.hidden = true;
+        fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(answers()) })
+          .then(function (r) { return r.ok ? r.json() : { success: false }; })
+          .then(function (d) { if (!d.success) throw new Error('not sent'); sent = true; window.CESPBooking.start(BASE, d.id, d.bookToken, val('province'), val('email')); openNext(false); })
+          .catch(function () { err.hidden = false; })
+          .then(function () { btn.disabled = false; });
+      });
+      if (/step=book/.test(location.search)) openNext(true);
+    })();
+  </script>
+  <script>
+    // The booking calendar: open times from the dashboard server (its Availability tab), shown in the
+    // client's province time. Confirm books the time and shows the session; the server sends the emails.
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      var fmts = {};
+      function parts(tz, ms) { var f = fmts[tz] || (fmts[tz] = new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })); var o = {}; f.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; }); return o; }
+      function key(y, mo, d) { return y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+      function clock(m) { var h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' a.m.' : ' p.m.'); }
+      function dayName(k) { var p = k.split('-'), dt = new Date(Date.UTC(+p[0], p[1] - 1, +p[2])); return DAYS[dt.getUTCDay()] + ', ' + MONTHS[dt.getUTCMonth()] + ' ' + dt.getUTCDate(); }
+
+      var tzSel = $('bk-tz'), daysEl = $('bk-days'), timesEl = $('bk-times'), title = $('bk-mtitle'), errEl = $('bk-error');
+      var phone = matchMedia('(max-width: 700px)'), acc = $('bk-acc');
+      var base, entry, token, email, len = 20, slots = [], tz = 'America/Toronto', byDay = {}, view, picked = null, chosen = null, busy = false, booked = false;
+      var todayK, firstK, lastK;
+      function zoneName() { return tzSel.options[tzSel.selectedIndex] ? tzSel.options[tzSel.selectedIndex].text.split(' (')[0] : ''; }
+      function bucket() {
+        byDay = {};
+        slots.forEach(function (ms) { var o = parts(tz, ms), k = o.year + '-' + o.month + '-' + o.day; (byDay[k] = byDay[k] || []).push({ ms: ms, m: (+o.hour % 24) * 60 + +o.minute }); });
+        var a = parts(tz, Date.now()); todayK = a.year + '-' + a.month + '-' + a.day;
+        var ks = Object.keys(byDay).sort(); firstK = ks[0]; lastK = ks[ks.length - 1];
+      }
+      function drawMonth() {
+        var y = view[0], mo = view[1];
+        title.textContent = MONTHS[mo] + ' ' + y;
+        var start = new Date(Date.UTC(y, mo, 1)).getUTCDay(), n = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), html = '';
+        for (var i = 0; i < start; i++) html += '<span></span>';
+        for (var d = 1; d <= n; d++) {
+          var k = key(y, mo, d), cnt = (byDay[k] || []).length, today = k === todayK ? ' today' : '';
+          if (cnt) html += '<button type="button" class="bk-day' + today + '" data-k="' + k + '" aria-pressed="' + (k === picked) + '" aria-label="' + dayName(k) + ', ' + cnt + (cnt === 1 ? ' time' : ' times') + ' available">' + d + '</button>';
+          else html += '<span class="bk-day' + today + '" aria-hidden="true">' + d + '</span>';
+        }
+        daysEl.innerHTML = html;
+        var lo = Math.min(+firstK.slice(0, 4) * 12 + (firstK.slice(5, 7) - 1), +todayK.slice(0, 4) * 12 + (todayK.slice(5, 7) - 1));
+        $('bk-prev').disabled = y * 12 + mo <= lo;
+        $('bk-next').disabled = y * 12 + mo >= +lastK.slice(0, 4) * 12 + (lastK.slice(5, 7) - 1);
+      }
+      function drawTimes() {
+        if (!picked || !byDay[picked]) { timesEl.innerHTML = '<p class="bk-empty">Choose a day to see the available times.</p>'; return; }
+        timesEl.innerHTML = '<h3>' + dayName(picked) + '</h3><p class="bk-sub">' + len + '-minute session on Zoom</p><div class="bk-list">' +
+          byDay[picked].map(function (s) {
+            var on = chosen === s.ms;
+            return '<div class="bk-row' + (on ? ' on' : '') + '"><button type="button" class="bk-time" data-ms="' + s.ms + '" aria-pressed="' + on + '">' + clock(s.m) + '</button>' +
+              (on ? '<button type="button" class="bk-go" data-ms="' + s.ms + '"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Booking...' : 'Confirm') + '</button>' : '') + '</div>';
+          }).join('') + '</div>';
+      }
+      function pick(k) {
+        picked = k; chosen = null; drawMonth(); drawTimes();
+        if (phone.matches) { acc.classList.add('open'); $('bk').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+      }
+      function refresh(keepDay) {
+        if (!slots.length) {
+          $('bk-main').hidden = true;
+          showError('There are no times available right now. Please check back soon, or contact us and we will arrange a time with you.');
+          return;
+        }
+        $('bk-main').hidden = false;
+        bucket();
+        if (!keepDay || !byDay[picked]) picked = phone.matches ? null : firstK;
+        if (!picked) acc.classList.remove('open');
+        var v = picked || firstK; chosen = null; view = [+v.slice(0, 4), v.slice(5, 7) - 1];
+        drawMonth(); drawTimes();
+      }
+      function showError(t) { errEl.textContent = t; errEl.hidden = !t; }
+      function load(keepDay) {
+        return fetch(base + '/booking/times?program=cesp&province=' + encodeURIComponent(window.CESPBooking.province))
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (!j.ok) throw new Error('times');
+            len = j.minutes || 20;
+            if (!tzSel.options.length) { tzSel.innerHTML = j.zones.map(function (z) { return '<option value="' + z[0] + '">' + z[1] + '</option>'; }).join(''); tz = tzSel.value = j.zone; }
+            slots = j.slots.map(Date.parse); showError(''); refresh(keepDay);
+          })
+          .catch(function () { $('bk-main').hidden = true; showError('The calendar could not be loaded. Please refresh the page and try again.'); });
+      }
+
+      daysEl.addEventListener('click', function (e) { var b = e.target.closest('button[data-k]'); if (b) pick(b.dataset.k); });
+      timesEl.addEventListener('click', function (e) {
+        if (busy) return;
+        var go = e.target.closest('.bk-go'); if (go) { book(+go.dataset.ms); return; }
+        var b = e.target.closest('.bk-time'); if (!b) return;
+        chosen = +b.dataset.ms === chosen ? null : +b.dataset.ms; drawTimes();
+        var c = timesEl.querySelector('.bk-go'); if (c) c.focus();
+      });
+      $('bk-prev').addEventListener('click', function () { view = view[1] ? [view[0], view[1] - 1] : [view[0] - 1, 11]; drawMonth(); });
+      $('bk-next').addEventListener('click', function () { view = view[1] < 11 ? [view[0], view[1] + 1] : [view[0] + 1, 0]; drawMonth(); });
+      tzSel.addEventListener('change', function () { tz = tzSel.value; refresh(true); });
+
+      function book(ms) {
+        busy = true; showError(''); drawTimes();
+        fetch(base + '/booking/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ program: 'cesp', entry: entry, token: token, slot: new Date(ms).toISOString(), tz: tz }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            busy = false;
+            if (j.ok || j.already) { done(j.ok ? ms : null, j.page); return; }
+            if (j.taken) { showError('Sorry, that time was just taken. Please choose another time.'); load(true); return; }
+            throw new Error('not booked');
+          })
+          .catch(function () { busy = false; drawTimes(); showError('Your session could not be booked. Please try again.'); });
+      }
+      function done(ms, page) {
+        booked = true;
+        if (ms) {
+          var o = parts(tz, ms), k = o.year + '-' + o.month + '-' + o.day, m = (+o.hour % 24) * 60 + +o.minute;
+          $('bk-d-date').textContent = dayName(k) + ', ' + o.year;
+          $('bk-d-time').textContent = clock(m) + ' to ' + clock(m + len) + ' (' + zoneName() + ')';
+        }
+        $('bk-d-email').textContent = email || 'your email address';
+        $('bk-page').href = page;
+        $('bk-main').hidden = true;
+        var d = $('bk-done'); d.hidden = false; d.focus();
+      }
+      // Called by the form once the answers are saved.
+      window.CESPBooking = {
+        province: 'Ontario',
+        start: function (b, id, tok, province, mail) {
+          base = b; entry = id; token = tok; email = mail; this.province = province || 'Ontario';
+          if (!booked) load(false);
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

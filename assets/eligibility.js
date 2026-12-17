@@ -28,49 +28,13 @@
     return Math.round(v);
   }
 
-  // Advantage Plus example for one child at a set monthly amount on 20-year payment: the
-  // coverage that amount buys, then the projected cash value and death benefit at 65.
-  // Same method as Todd's calculator: price = rate per $1,000 x amount / 1,000 x 0.09 (the band
-  // with the highest "from" at or below the amount), values scaled from $100,000 illustrations
-  // and interpolated by policy year between the illustrated ages. Minimum coverage $25,000.
-  var AP_ANCH = [0, 3, 6, 9, 12, 15, 18];
-  function apRate(bands, amt) {
-    var r = null, b = -1;
-    bands.forEach(function (x) { if (amt >= x[0] && amt <= x[1] && x[0] > b) { b = x[0]; r = x[2]; } });
-    return r;
-  }
-  function apExample(code, sex, age, monthly) {
-    var bands = AP_BANDS[age + sex][code], face = 0;
-    bands.forEach(function (x) {
-      var a = monthly * 1000 / (0.09 * x[2]);
-      if (a >= 25000 && apRate(bands, a) === x[2]) face = Math.max(face, a);
-    });
-    if (!face) return null;
-    var a0 = AP_ANCH.filter(function (a) { return a <= age; }).pop(), a1 = AP_ANCH.filter(function (a) { return a >= age; })[0];
-    var w = a1 === a0 ? 0 : (age - a0) / (a1 - a0), v0 = AP_CV[code + '|' + sex + '|' + a0], v1 = AP_CV[code + '|' + sex + '|' + a1];
-    var t = 65 - age, k = face / 100000;
-    function at(i) {
-      var y0 = v0[t - 1][i];
-      if (t <= v1.length) return (1 - w) * y0 + w * v1[t - 1][i];
-      var L = v1.length; return (1 - w) * y0 + w * v1[L - 1][i] * (v0[L - 1][i] ? y0 / v0[L - 1][i] : 1);
-    }
-    var proj = at(0) * k;
-    return { face: face, paid: monthly * 12 * 20, cv: Math.round(proj), db: Math.round(Math.max(at(1), at(0)) * k) };
-  }
-  // Whichever product projects the higher cash value at 65.
-  function apBest(sex, age, monthly) {
-    var e = apExample('120Y23', sex, age, monthly), w = apExample('120Y31', sex, age, monthly);
-    if (!e || !w) return e || w;
-    return w.cv >= e.cv ? w : e;
-  }
-
   // Canada Education Savings Grant (CESG), checked on canada.ca on 2026-11-14: 20% of personal
   // contributions (at most $500 a year at these amounts), lifetime $7,200, paid on contributions
   // up to the end of the year the child turns 17. At 16 and 17 it is paid only if at least $2,000
   // was contributed before the end of the year the child turned 15, or $100 a year in at least
   // four years before then. Only the basic 20% is shown: we do not know how far above the
   // Bond limit the family's income is.
-  // What saving each month from today could be worth at 18: deposits and CESG at the end of each
+  // What saving each month from today could be worth at 18: contributions and CESG at the end of each
   // month, growing at 6% a year. For illustration only.
   function respSave(age, monthly) {
     var r = Math.pow(1.06, 1 / 12) - 1, months = 12 * (18 - age), dep = 0, cesg = 0, fv = 0;
@@ -85,7 +49,6 @@
   }
   var RESP_MONTHLY = [50, 100, 150];
 
-  var AP_MONTHLY = [50, 75, 100];
   // Each child's chart has its own base colour, in four shades from light to dark.
   var SHADES = [
     ['#9fb3c8', '#54769b', '#275590', '#1f4a87'],  // blue
@@ -93,12 +56,12 @@
     ['#f0c897', '#e09c52', '#c4742b', '#9e581c'],  // amber
     ['#ebb5c5', '#d67d99', '#b65170', '#8e3754']   // rose
   ];
-  var GROUPS = ['Bond deposits', '6% a year', '8% a year', '10% a year'];
+  var GROUPS = ['Total amount', '6% a year', '8% a year', '10% a year'];
 
-  // One child's chart: what their Bond deposits could be worth at 18.
+  // One child's chart: what their total amount could be worth at 18.
   function chartFor(vals, shades) {
     var top = vals[3];
-    return '<div class="growth"><h4>What it could be worth at 18</h4><div class="gplot">' + vals.map(function (v, gi) {
+    return '<div class="growth"><h4>What this could be worth at age 18</h4><div class="gplot">' + vals.map(function (v, gi) {
       var h = Math.max(v / top * 82, 3).toFixed(1);
       return '<div class="gcol" style="--h:' + h + '%;--d:' + (gi * 0.45) + 's"><span class="gamt" data-v="' + v + '" data-d="' + gi + '">$0</span><div class="gbar" style="background:' + shades[gi] + '"></div></div>';
     }).join('') + '</div><div class="gaxis">' + GROUPS.map(function (g) { return '<span>' + g + '</span>'; }).join('') + '</div></div>';
@@ -169,7 +132,7 @@
     kidRows.querySelectorAll('.kid-row').forEach(function (row) {
       var c = list[+row.dataset.i];
       row.querySelector('.kid-age').value = c.age;
-      row.querySelector('.kid-name').addEventListener('input', function (e) { c.name = e.target.value.trim(); buildResp(); buildPast(); });
+      row.querySelector('.kid-name').addEventListener('input', function (e) { c.name = e.target.value.trim(); buildResp(); buildPast(); check(); });
       row.querySelector('.kid-age').addEventListener('change', function (e) { c.age = e.target.value; update(); });
       row.querySelectorAll('.mf .quiz-opt').forEach(function (b) {
         b.addEventListener('click', function () { pick(row.querySelector('.mf'), b); c.sex = b.dataset.value; update(); });
@@ -236,10 +199,39 @@
     incomeQ.hidden = !minors.length;
     document.getElementById('adults-count').hidden = answers.adults !== 'yes';
     document.getElementById('none-note').hidden = !(kids.value === '0' && answers.adults === 'no');
+    check();
+  }
+
+  // Which questions are still unanswered. The button always works: pressed too early, it shows a
+  // message and outlines each unanswered question (and the exact answer missing) in red. The red
+  // clears as each one is answered; questions that appear afterwards are not shown in red until
+  // the button is pressed again.
+  var tried = false, ready = false, flagged = [], warn = document.getElementById('form-warn');
+  function check() {
+    var list = all(), gaps = [], marks = [];
+    function flag(el, on) { if (el) marks.push([el, !!on]); }
+    function q(el, on) { flag(el, on); if (on && el && !el.hidden) gaps.push(el); }
     var adultsDone = answers.adults === 'no' || (answers.adults === 'yes' && adultsSel.value);
-    var kidsDone = list.length && list.every(function (c) { return c.age !== '' && c.sex && c.resp; });
-    see.disabled = !(province.value && adultsDone && kidsDone && (!minors.length || answers.income) &&
-      adults.every(function (c) { return c.past; }));
+    q(province.closest('.quiz-q'), !province.value);
+    q(kids.closest('.quiz-q'), !kids.value);
+    q(adultsQ, !adultsDone);
+    flag(adultsSel, answers.adults === 'yes' && !adultsSel.value);
+    kidRows.querySelectorAll('.kid-row').forEach(function (row) {
+      var c = list[+row.dataset.i];
+      flag(row.querySelector('.kid-age'), c.age === '');
+      flag(row.querySelector('.mf'), !c.sex);
+    });
+    q(kidsQ, list.some(function (c) { return c.age === '' || !c.sex; }));
+    q(incomeQ, minors.length && !answers.income);
+    pastQs.querySelectorAll('.past-q').forEach(function (el) { q(el, !list[+el.dataset.i].past); });
+    respRows.querySelectorAll('.resp-row').forEach(function (row) { flag(row, !list[+row.dataset.i].resp); });
+    q(respQ, list.some(function (c) { return c.age !== '' && !c.resp; }));
+    if (tried && !flagged.some(function (el) { return gaps.indexOf(el) >= 0; })) tried = false;
+    marks.forEach(function (m) { m[0].classList.toggle('missing', tried && m[1]); });
+    ready = !gaps.length && list.length > 0;
+    warn.hidden = !tried;
+    see.classList.toggle('not-ready', !ready);
+    return gaps;
   }
 
   incomeQ.querySelectorAll('.quiz-opt').forEach(function (b) {
@@ -256,7 +248,10 @@
 
   function show() {
     var under = answers.income === 'yes', bcProv = province.value === 'BC';
-    var blocks = [], notes = [], charts = 0, eligible = false, anyBond = false, claimKids = 0;
+    var blocks = [], notes = [], hasResp = [], charts = 0, eligible = false, anyBond = false, claimKids = 0, toApply = 0;
+    // A child who already has an RESP has most likely been paid this money already: say so under
+    // their amount, and send them to their statements rather than to an application.
+    function paid(nm) { return '<p class="resp-has">Because ' + nm + ' already has an RESP, this money has likely already been paid into it. Please check your RESP statements. If you do not see it, contact your RESP provider.</p>'; }
     var overLimit = minors.length && !under;
 
     all().forEach(function (c, i) {
@@ -268,11 +263,12 @@
           return;
         }
         eligible = anyBond = true;
-        if (c.past === 'yes') claimKids++;
-        blocks.push('<div class="kid-result"><h3>' + nm + (c.past === 'yes' ? ' could collect up to' : ' may be able to collect up to') + '</h3><p class="result-total">' + money(bond(a)) + '</p>' +
+        if (c.past === 'yes' && c.resp !== 'yes') claimKids++;
+        if (c.resp !== 'yes') toApply++;
+        blocks.push('<div class="kid-result"><h3>' + nm + (c.past === 'yes' ? ' could collect up to' : ' may be able to collect up to') + '</h3><p class="result-total">' + money(bond(a)) + '</p>' + (c.resp === 'yes' ? paid(nm) : '') +
           '<ul class="amounts"><li><span class="name">Today<span class="sub">Based on the years before ' + nm + ' turned 16.</span></span><span class="amt">' + money(bond(a)) + '</span></li></ul></div>');
         notes.push('At 18 to 20, ' + nm + ' requests the Learning Bond themselves, before they turn 21.');
-        if (c.resp === 'yes') notes.push('Some of this may already have been paid into ' + nm + '\'s RESP.');
+        if (c.resp === 'yes') hasResp.push(nm);
         return;
       }
       var bc = bcProv ? bctesg(a) : 0, now = under ? bond(a) : 0, later = under ? 2000 - now : 0;
@@ -281,11 +277,12 @@
         return;
       }
       eligible = true;
-      if (now) { anyBond = true; claimKids++; }
+      if (now) { anyBond = true; if (c.resp !== 'yes') claimKids++; }
+      if (c.resp !== 'yes') toApply++;
       var rows = [];
       if (now) rows.push(['Today', '', now]);
       if (later) rows.push(['Going forward', '$100 a year until age 15.', later]);
-      if (bc) rows.push(['B.C. Training and Education Savings Grant', 'For children aged 6 to 8.', bc]);
+      if (bc) rows.push(['B.C. Training and Education Savings Grant', 'Available to eligible children aged 6 to 8.', bc]);
       var list = rows.map(function (r) {
         return '<li><span class="name">' + r[0] + (r[1] ? '<span class="sub">' + r[1] + '</span>' : '') + '</span><span class="amt">' + money(r[2]) + '</span></li>';
       }).join('');
@@ -297,18 +294,19 @@
         })), SHADES[charts % SHADES.length]);
         charts++;
       }
-      blocks.push('<div class="kid-result"><h3>' + nm + ' could collect up to</h3><p class="result-total">' + money(now + later + bc) + '</p><ul class="amounts">' + list + '</ul>' + chart + '</div>');
-      if (c.resp === 'yes') notes.push('Some of this may already have been paid into ' + nm + '\'s RESP.');
+      blocks.push('<div class="kid-result"><h3>' + nm + ' could collect up to</h3><p class="result-total">' + money(now + later + bc) + '</p>' + (c.resp === 'yes' ? paid(nm) : '') + '<ul class="amounts">' + list + '</ul>' + chart + '</div>');
+      if (c.resp === 'yes') hasResp.push(nm);
     });
+
 
     var panel = '';
     if (overLimit) panel = '<div class="result-panel fail"><p>Your family net income exceeds the qualifications for the Canada Learning Bond.</p></div>';
-    if (anyBond) notes.unshift('These amounts are estimates provided for illustration purposes. The actual amount may vary depending on your family\'s net income during each year of eligibility.');
+    if (anyBond) notes.unshift('These amounts are estimates for illustrative purposes. The actual amount your child is eligible to receive may vary depending on your family\'s adjusted net income for each year of eligibility.');
 
     // The growth note is said once, under the last chart.
-    var growth = charts ? '<p class="hint growth-note">If this money grows at these average yearly rates until your child turns 18. For illustration only; growth is not guaranteed.</p>' : '';
+    var growth = charts ? '<p class="hint growth-note">These estimates show how this money could grow by the time your child turns 18, based on different annual rates of return. Investment growth is not guaranteed.</p>' : '';
     // A reminder that the Bond is federal money already there for them to claim.
-    if (claimKids) growth += '<p class="claim-note">This is free money from the federal government. It is already there for your ' + (claimKids > 1 ? 'children' : 'child') + '. You just need to claim it.</p>';
+    if (claimKids) growth += '<p class="claim-note">This is money provided by the Government of Canada to help support your ' + (claimKids > 1 ? 'children\'s' : 'child\'s') + ' future education. No personal contributions are required. You simply need to apply to receive the money your ' + (claimKids > 1 ? 'children are' : 'child is') + ' eligible for.</p>';
 
     // Above the income limit: what an RESP is, then for each child under 16 with no RESP, what
     // saving $50, $100 or $150 a month could be worth at 18.
@@ -317,7 +315,7 @@
       var kidsResp = [], shade = charts;
       minors.forEach(function (c, i) {
         var a = +c.age, nm = esc(nameOf(c, i));
-        if (c.resp === 'yes') { kidsResp.push('<div class="resp-kid"><h4>' + nm + '</h4><p class="done"><span aria-hidden="true">&#10003;</span> Already has an RESP.</p></div>'); return; }
+        if (c.resp === 'yes') { kidsResp.push('<div class="resp-kid"><h4>' + nm + '</h4><p class="done"><span aria-hidden="true">&#10003;</span> An RESP is already in place for this child.</p></div>'); return; }
         if (a >= 16) { kidsResp.push('<div class="resp-kid"><h4>' + nm + '</h4><p>Because ' + nm + ' is over 15, ' + nm + ' cannot receive the CESG. For children aged 16 and 17, the CESG is only paid if saving started before the end of the year they turned 15.</p></div>'); return; }
         var sh = SHADES[shade++ % SHADES.length], cols = [sh[0], sh[1], sh[3]];
         var ex = RESP_MONTHLY.map(function (m) { return respSave(a, m); });
@@ -331,42 +329,39 @@
           return '<div class="gcol" style="--h:' + base.toFixed(2) + '%;--d:' + (d0 + 2.4).toFixed(2) + 's"><span class="gamt" data-v="' + e.total + '" data-ms="' + Math.round(d0 * 1000) + '">$0</span>' + segs + '</div>';
         }).join('');
         function row(label, f) { return '<span class="ap-label">' + label + '</span>' + ex.map(function (e) { return '<span class="ap-num">' + money(f(e)) + '</span>'; }).join(''); }
-        kidsResp.push('<div class="resp-kid"><h4>' + nm + '</h4><div class="growth stack"><h5>What saving could be worth at 18</h5>' +
-          '<ul class="skey">' + ['Your deposits', 'CESG', 'Growth'].map(function (t, si) { return '<li><i style="background:' + cols[si] + '"></i>' + t + '</li>'; }).join('') + '</ul>' +
+        kidsResp.push('<div class="resp-kid"><h4>' + nm + '</h4><div class="growth stack"><h5>What your savings could be worth at age 18</h5>' +
+          '<ul class="skey">' + ['Your contributions', 'Government grants', 'Investment growth'].map(function (t, si) { return '<li><i style="background:' + cols[si] + '"></i>' + t + '</li>'; }).join('') + '</ul>' +
           '<div class="gplot three">' + plot + '</div><div class="gaxis three">' + RESP_MONTHLY.map(function (m) { return '<span>' + money(m) + ' a month</span>'; }).join('') + '</div></div>' +
-          '<div class="ap-grid">' + row('Your deposits', function (e) { return e.dep; }) + row('CESG', function (e) { return e.cesg; }) + row('Growth', function (e) { return e.growth; }) + row('Total at 18', function (e) { return e.total; }) + '</div></div>');
+          '<div class="ap-grid">' + row('Your contributions', function (e) { return e.dep; }) + row('Government grants', function (e) { return e.cesg; }) + row('Investment growth', function (e) { return e.growth; }) + row('Estimated value at age 18', function (e) { return e.total; }) + '</div></div>');
       });
       if (kidsResp.length) resp = '<div class="resp-box"><h3>What is an RESP?</h3>' +
-        '<p>A Registered Education Savings Plan (RESP) is a savings account for your child\'s education after high school. When you deposit money into it, the federal government adds 20% through the Canada Education Savings Grant (CESG), up to $500 a year for each child and $7,200 in total.</p>' +
-        '<p>The money you put in is always yours. If your child does not continue their education, your deposits are returned to you.</p>' +
+        '<p>A Registered Education Savings Plan (RESP) is a savings plan designed to help families save for their child\'s education after high school.</p>' +
+        '<p>When you contribute to an RESP, the Government of Canada may add 20% to eligible contributions through the Canada Education Savings Grant (CESG), generally up to $500 per year and a lifetime maximum of $7,200 per child.</p>' +
+        '<p>Your contributions remain yours. If your child chooses not to pursue further education, your original contributions can be returned to you.</p>' +
         kidsResp.join('') +
-        '<p class="hint">If this money grows at an average of 6% a year until your child turns 18. For illustration only; growth is not guaranteed.</p></div>';
+        '<p class="hint">These estimates are based on an average annual rate of return of 6% until your child turns 18. Actual investment growth may vary and is not guaranteed.</p></div>';
     }
 
-    // Advantage Plus examples for each child aged 18 and under.
-    var short = false;
-    document.getElementById('ap-kids').innerHTML = all().map(function (c, i) {
-      var a = +c.age;
-      if (a > 18) return '';
-      var ex = AP_MONTHLY.map(function (m) { return apBest(c.sex, a, m); });
-      if (!ex[0]) short = true;
-      function row(label, f) {
-        return '<span class="ap-label">' + label + '</span>' + ex.map(function (e, k) { return '<span class="ap-num">' + (e ? f(e, k) : '&ndash;') + '</span>'; }).join('');
-      }
-      return '<div class="ap-kid"><h4>' + esc(nameOf(c, i)) + '</h4><div class="ap-grid">' +
-        '<span class="ap-label">Monthly</span>' + AP_MONTHLY.map(function (m) { return '<span class="ap-num ap-head">' + money(m) + '</span>'; }).join('') +
-        row('Fully paid after 20 years', function (e) { return money(e.paid); }) +
-        row('Projected cash value at 65', function (e) { return money(e.cv); }) +
-        row('Projected death benefit at 65', function (e) { return money(e.db); }) +
-        '</div></div>';
-    }).join('') + (short ? '<p class="hint">&ndash; $50 a month is below the minimum at this age.</p>' : '');
+    // Advantage Plus: a link to the full page for each child aged 18 and under, with their first
+    // name, age and gender filled in. The card is left out when no child is 18 or under.
+    var apKids = all().map(function (c, i) { return [c, i]; }).filter(function (x) { return +x[0].age <= 18; });
+    document.getElementById('ap-card').hidden = !apKids.length;
+    document.getElementById('ap-links').innerHTML = apKids.map(function (x) {
+      var c = x[0], url = '/advantage-plus/?name=' + encodeURIComponent(nameOf(c, x[1])) + '&age=' + c.age + '&sex=' + c.sex;
+      return '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">' + (apKids.length > 1 ? 'Learn more for ' + esc(nameOf(c, x[1])) : 'Learn more') + '</a>';
+    }).join('');
 
     document.getElementById('result-panel').innerHTML = panel;
     document.getElementById('kid-results').innerHTML = blocks.join('');
     document.getElementById('growth').innerHTML = growth;
     document.getElementById('resp-section').innerHTML = resp;
     document.getElementById('result-notes').innerHTML = notes.map(function (t) { return '<p>' + t + '</p>'; }).join('');
-    render(eligible);
+    // Above the additional programs, when every eligible child already has an RESP (so there is
+    // nothing left to apply for).
+    var intro = document.getElementById('programs-intro');
+    intro.hidden = !(hasResp.length && !toApply);
+    intro.textContent = 'Although this money is likely already in your ' + (hasResp.length > 1 ? 'children\'s RESPs' : 'child\'s RESP') + ', there are additional programs that may be of value.';
+    render(eligible && toApply > 0);
   }
 
   // In each chart the bars grow one after another and their amounts count up, once that
@@ -399,16 +394,14 @@
     });
   }
 
-  var more = document.getElementById('more'), programs = document.getElementById('programs');
-
   function render(eligible) {
-    // Every family is asked about the additional programs, whatever their income. Booking a call happens only through Advantage Plus; for the Bond itself, everyone
-    // is sent to the Government of Canada page on opening an RESP and applying.
-    more.hidden = false;
-    more.querySelectorAll('.quiz-opt').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
-    programs.hidden = true;
-    programs.classList.remove('open');
+    // Every family sees the additional programs, whatever their income. For the Bond itself,
+    // everyone eligible is sent to the Government of Canada page on opening an RESP and applying.
     document.getElementById('next-gov').hidden = !eligible;
+    // Ontario and British Columbia apply through us; every other province through the Government of Canada.
+    var ours = province.value === 'ON' || province.value === 'BC';
+    document.getElementById('apply-us').hidden = !ours;
+    document.getElementById('apply-gov').hidden = ours;
     document.querySelector('.page-intro').hidden = true;
     form.hidden = true;
     result.hidden = false;
@@ -417,18 +410,18 @@
     animateGrowth();
   }
 
-  // Yes opens the two programs underneath; No closes them.
-  more.querySelectorAll('.quiz-opt').forEach(function (b) {
-    b.addEventListener('click', function () {
-      more.querySelectorAll('.quiz-opt').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-      var yes = b.dataset.value === 'yes';
-      programs.hidden = !yes;
-      programs.classList.toggle('open', yes);
-      if (yes) programs.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var gaps = check();
+    if (ready) { show(); return; }
+    tried = true; flagged = gaps; check();
+    // Take them to the first unanswered question.
+    if (gaps.length) {
+      gaps[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var f = gaps[0].querySelector('.missing select, .missing .quiz-opt, select, .quiz-opt');
+      if (f) f.focus({ preventScroll: true });
+    }
   });
-
-  form.addEventListener('submit', function (e) { e.preventDefault(); if (!see.disabled) show(); });
   document.getElementById('restart').addEventListener('click', function () {
     document.querySelector('.page-intro').hidden = false;
     result.hidden = true;

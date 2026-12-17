@@ -8,7 +8,7 @@
   <meta name="description" content="Find out whether your child is eligible for the Canada Learning Bond, and how much your child could receive, including past years and education savings grants.">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=2">
   <link rel="apple-touch-icon" href="/assets/favicon-256.png?v=2">
-  <link rel="stylesheet" href="/assets/style.css?v=16">
+  <link rel="stylesheet" href="/assets/style.css?v=21">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -108,7 +108,8 @@
             <div id="resp-rows"></div>
           </div>
           <div class="quiz-actions">
-            <button class="btn btn-wide" type="submit" id="see" disabled>View my unclaimed amounts <span aria-hidden="true">&rarr;</span></button>
+            <p class="form-warn" id="form-warn" role="alert" hidden>Please answer all qualifying questions before proceeding.</p>
+            <button class="btn btn-wide" type="submit" id="see">View my unclaimed amounts <span aria-hidden="true">&rarr;</span></button>
           </div>
         </form>
 
@@ -119,32 +120,46 @@
           <div id="growth"></div>
           <div id="resp-section"></div>
           <div id="result-notes"></div>
-          <div class="more" id="more" hidden>
-            <p class="q" id="more-q">Are you interested in information about additional programs that may be helpful for your child's academic and/or financial future?</p>
-            <div class="quiz-options" role="group" aria-labelledby="more-q">
-              <button type="button" class="quiz-opt" data-value="yes" aria-pressed="false">Yes</button>
-              <button type="button" class="quiz-opt" data-value="no" aria-pressed="false">No</button>
-            </div>
-          </div>
-          <div class="programs" id="programs" hidden>
+          <div class="programs" id="programs">
+            <h2 class="programs-title">Additional programs</h2>
+            <p class="programs-intro" id="programs-intro" hidden></p>
             <div class="prog-card">
               <h3>Learning Access Grant</h3>
-              <p>For children in grades 4 to 12. Up to $1,200 a year toward approved tutoring programs.</p>
-              <a class="btn" id="lag" href="#learning-access-grant-link-to-come" target="_blank" rel="noopener">Learn more</a>
+              <p>For students in grades 4 to 12. Up to <b>$1,200 a year</b> toward approved tutoring.<br>This new grant is being launched in early 2027.</p>
+              <button type="button" class="btn alert-toggle" aria-expanded="false" aria-controls="lag-alert">Alert me when available</button>
+              <form class="alert-form" id="lag-alert" hidden novalidate>
+                <label for="lag-email">Email address:</label>
+                <div class="alert-row"><input id="lag-email" type="email" name="email" autocomplete="email" required><button type="submit" class="btn">Submit</button></div>
+                <p class="alert-msg" role="status" aria-live="polite"></p>
+              </form>
             </div>
-            <div class="prog-card">
+            <div class="prog-card" id="ap-card">
               <h3>Advantage Plus</h3>
-              <p>For children aged 18 and under. A program designed to help them financially in the future. It can be used for several different things.</p>
-              <div id="ap-kids"></div>
-              <p id="ap-why">It offers protection for your family in the case of an unexpected passing. If your child reaches 65, the projected cash value shows what it is expected to be worth.</p>
-              <p class="hint">For illustration purposes only. Projected values are not guaranteed.</p>
-              <a class="btn" id="book" href="#book-link-to-come">Book a call</a>
+              <p>The Advantage Plus Program is designed to help parents build long-term wealth for their children through a structured financial plan that combines guaranteed values, tax-advantaged growth and lifelong financial protection.</p>
+              <p>With contribution periods of just 10 or 20 years, you can establish a valuable financial asset early in your child's life that can help support them through life's major milestones, including:</p>
+              <ul class="ap-list">
+                <li>Pursuing post-secondary education</li>
+                <li>Purchasing their first home</li>
+                <li>Starting a business</li>
+                <li>Managing unexpected financial expenses</li>
+                <li>Building additional wealth for retirement</li>
+                <li>Providing financial security for their own family</li>
+              </ul>
+              <p>Unlike programs designed for a specific stage of life, the Advantage Plus Program is designed to provide financial value and protection throughout your child's lifetime.</p>
+              <div class="ap-links" id="ap-links"></div>
             </div>
           </div>
           <div class="next-box" id="next-gov" hidden>
-            <h3>How to apply</h3>
-            <p>You can apply through an RESP provider of your choice. The Government of Canada explains how.</p>
-            <a class="btn" href="https://www.canada.ca/en/services/benefits/education/education-savings/opening-plan.html" target="_blank" rel="noopener">See how to apply</a>
+            <h3>How to apply for the Canada Learning Bond and the Canada Education Savings Grant</h3>
+            <!-- Ontario and British Columbia: our own application form. Every other province: the Government of Canada page. -->
+            <div id="apply-us" hidden>
+              <p>We can help you open an RESP and apply for both programs. There is no cost to apply.</p>
+              <a class="btn" href="/apply/">Start your application</a>
+            </div>
+            <div id="apply-gov">
+              <p>You can apply through a participating RESP provider of your choice. Visit the Government of Canada website to learn more about the application process.</p>
+              <a class="btn" href="https://www.canada.ca/en/services/benefits/education/education-savings/opening-plan.html" target="_blank" rel="noopener">See how to apply</a>
+            </div>
           </div>
           <button class="restart" type="button" id="restart">Start again</button>
         </div>
@@ -194,7 +209,7 @@
       });
     })();
   </script>
-  <script src="/assets/advantage-plus-data.js?v=2"></script>
-  <script src="/assets/eligibility.js?v=15"></script>
+  <script src="/assets/eligibility.js?v=21"></script>
+  <script src="/assets/alert.js?v=1"></script>
 </body>
 </html>
