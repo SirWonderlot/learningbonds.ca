@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Advantage Plus Program | LearningBonds.ca</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=2">
+  <link rel="apple-touch-icon" href="/assets/favicon-256.png?v=2">
+  <link rel="stylesheet" href="/assets/style.css?v=21">
+  <script>document.documentElement.classList.add('js')</script>
+  <style>
+    /* Advantage Plus landing page (mock-up, Todd's wording 2026-12-17). Grey and white alternate, starting grey. */
+    .ap-page .section.process > .wrap { text-align: center; }
+    .ap-first { margin-top: 12px; }
+    .ap-first h1 { color: var(--accent); font-weight: 400; margin: 0 0 .6rem; }
+    .ap-sub { font-size: 1.25rem; color: var(--link); margin: 0 auto 1.6rem; max-width: var(--prose); }
+    .ap-page h2 { margin: 0 0 1rem; }
+    .ap-text { max-width: var(--prose); margin: 0 auto; text-align: left; }
+    .ap-text p { margin: 0 0 .9rem; }
+    .ap-text p:last-child { margin-bottom: 0; }
+    .ap-page .facts { margin: 1.25rem auto 0; text-align: left; }
+    .ap-page .facts b { color: var(--link); font-weight: 600; }
+    .ap-list { max-width: var(--prose); margin: 1rem auto; padding-left: 1.3rem; text-align: left; }
+    .ap-list li { margin: .35rem 0; }
+    .ap-stages { list-style: none; padding: 0; margin: 1.5rem auto 0; max-width: var(--prose); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; text-align: left; }
+    .ap-stages li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem 1.1rem 1.3rem; }
+    .ap-stages h3 { display: flex; align-items: center; gap: .55rem; margin: 0 0 .6rem; font-size: 1.1rem; font-weight: 600; color: var(--accent); }
+    .ap-stages p { margin: 0; line-height: 1.45; }
+    .ap-ico { flex: none; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: #dbe7f6; color: #1a4d8f; display: inline-flex; align-items: center; justify-content: center; }
+    .ap-ico svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    /* The example: $1.50, $2 or $3 a day for a 4-year-old */
+    .ap-ex { max-width: var(--prose); margin: 2rem auto 0; text-align: left; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.4rem 1.2rem; background: #fff; }
+    .ap-ex h3 { margin: 0 0 .2rem; font-size: 1.1rem; font-weight: 600; color: var(--ink); }
+    .ap-ex .ap-ex-who { margin: 0 0 1rem; color: var(--muted); }
+    .ap-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 0 0 1.2rem; }
+    .ap-tile { background: #f4f4f4; border-radius: 10px; padding: .8rem .9rem; }
+    .ap-tile .k { font-size: .9rem; color: var(--muted); margin: 0 0 .2rem; }
+    .ap-tile .v { font-size: 1.6rem; font-weight: 600; color: var(--ink); line-height: 1.2; }
+    .ap-tile .s { font-size: .9rem; color: var(--muted); margin: .2rem 0 0; }
+    .ap-legend { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: 0 0 .4rem; font-size: .95rem; color: var(--text); }
+    .ap-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+    .ap-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .ap-legend i.line { height: 0; width: 18px; border-top: 2px dashed #6b7785; border-radius: 0; }
+    .ap-chart { position: relative; }
+    .ap-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .ap-chart text { font-family: inherit; }
+    .ap-tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.08); padding: .5rem .7rem; font-size: .9rem; color: var(--ink); white-space: nowrap; transform: translate(-50%, -100%); }
+    .ap-tip[hidden] { display: none; }
+    .ap-tip b { display: block; margin-bottom: .15rem; }
+    .ap-tip i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: .35rem; }
+    .ap-pick { display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; margin: 1rem 0 0; }
+    .ap-pick button { font: inherit; font-size: .95rem; padding: .45rem 1rem; border-radius: 999px; border: 1px solid #c9dbf1; background: #fff; color: #1a4d8f; cursor: pointer; }
+    .ap-pick button:hover { background: #f0f5fb; }
+    .ap-pick-hint { margin: 1rem 0 0; text-align: center; font-size: .95rem; color: var(--muted); }
+    .ap-pick-hint + .ap-pick { margin-top: .5rem; }
+    @media (max-width: 480px) { .ap-pick { flex-wrap: nowrap; gap: .35rem; } .ap-pick button { font-size: .85rem; padding: .4rem .6rem; white-space: nowrap; } }
+    .ap-pick button[aria-pressed="true"] { background: #dbe7f6; border-color: #dbe7f6; font-weight: 600; }
+    .ap-ex .ap-fine { margin: .8rem 0 0; font-size: .9rem; color: var(--muted); }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (max-width: 900px) { .ap-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .ap-first { margin-top: 0; } }
+    @media (max-width: 600px) {
+      .ap-page .btn-wide { min-width: 0; width: 100%; white-space: normal; text-align: center; }
+      .ap-stages, .ap-tiles { grid-template-columns: 1fr; }
+      .ap-ex { padding: 1.1rem 1rem 1rem; }
+    }
+    .text-in { font: inherit; font-size: 1.05rem; min-height: 46px; padding: .55rem .7rem; border: 1px solid #b8c3ce; border-radius: 8px; color: var(--ink); width: 100%; max-width: 360px; box-sizing: border-box; }
+    .text-in:focus { outline: 3px solid var(--note-line); outline-offset: 1px; border-color: var(--link); }
+    .field + .field { margin-top: .9rem; }
+    .field label { margin-bottom: .4rem; }
+    .child-head, .child-row { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: .5rem; align-items: center; }
+    .child-head { margin: 0 0 .35rem; }
+    .child-head span { font-size: .9rem; color: var(--muted); }
+    .child-row + .child-row { margin-top: .5rem; }
+    .child-row .text-in, .child-row .select { max-width: none; }
+    .x-example { background: #f5f5f7; border-radius: 10px; padding: .85rem 1rem; margin: 0 0 .9rem; color: var(--ink); }
+    .example .ex-label { color: var(--accent); margin-bottom: .35rem; }
+    .ex-row { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; }
+    .ex-row + .ex-row { border-top: 1px solid #dfe3e8; }
+    .example p { margin: 0; }
+    .sec-title { font: inherit; font-weight: 600; letter-spacing: normal; color: var(--accent); margin: 0 0 .35rem; }
+    .lines p { margin: 0; }
+    .lines p + p { margin-top: .5rem; }
+    /* Opens under Continue, on the same page */
+    .next { display: grid; grid-template-rows: 0fr; visibility: hidden; scroll-margin-top: .5rem; color: var(--ink); }
+    .next.open { grid-template-rows: 1fr; visibility: visible; }
+    .next-in { overflow: hidden; min-height: 0; }
+    .next-body { margin-top: 1.4rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+    #next-title:focus { outline: none; }
+    .why-lead { margin: 0 0 .5rem; }
+    .why { margin: 0 0 1.5rem; }
+    .send-error { color: var(--accent); margin: .75rem 0 0; }
+    /* Required fields left empty: red border, like the GAP enrolment form */
+    .quiz-q.missing { background: var(--fail-bg); border: 1px solid #e39a91; border-radius: var(--radius); padding: 1.1rem .6rem; margin: .5rem -.6rem; }
+    .select.bad, .text-in.bad, .quiz-options.bad .quiz-opt { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .field-err { color: var(--accent); font-size: .95rem; margin: .35rem 0 0; }
+    .req-error { margin: 0 0 1rem; padding: .8rem 1rem; background: var(--fail-bg); border: 1px solid var(--fail-line); border-radius: var(--radius); color: var(--accent); }
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    /* Booking calendar (our own, in place of Calendly) */
+    .bk [hidden] { display: none !important; }
+    .bk { scroll-margin-top: .5rem; margin: 1.25rem 0 0; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .bk-main { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 1.5rem; padding: 1.2rem 1.3rem 1.3rem; }
+    .bk-month { display: flex; align-items: center; justify-content: space-between; margin: 0 0 .6rem; }
+    .bk-month h3 { margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+    .bk-nav { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--note-bg); color: var(--link); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .bk-nav:hover { background: #dce8f7; }
+    .bk-nav[disabled] { background: none; color: #b8c3ce; cursor: default; }
+    .bk-week, .bk-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; text-align: center; }
+    .bk-week span { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: .2rem 0; }
+    .bk-day { position: relative; justify-self: center; width: 100%; max-width: 48px; aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: inherit; font-size: 1rem; color: #9aa5b1; border: 0; background: none; padding: 0; }
+    button.bk-day { background: var(--note-bg); color: var(--link); font-weight: 700; cursor: pointer; }
+    button.bk-day:hover { background: #dce8f7; }
+    button.bk-day[aria-pressed="true"] { background: var(--link); color: #fff; }
+    .bk-day.today::after { content: ""; position: absolute; bottom: 6px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; }
+    .bk-tz { margin: 1rem 0 0; }
+    .bk-tz label { display: block; font-size: 1rem; color: var(--muted); margin: 0 0 .3rem; }
+    .bk-tz .select { max-width: 320px; }
+    .bk-times h3 { margin: .35rem 0 .15rem; font-size: 1.1rem; font-weight: 600; color: var(--ink); }
+    .bk-sub { margin: 0 0 .8rem; font-size: 1rem; color: var(--muted); }
+    .bk-list { display: grid; gap: .5rem; max-height: 392px; overflow-y: auto; padding: 2px; }
+    .bk-row { display: grid; grid-template-columns: 1fr; gap: .4rem; }
+    .bk-row.on { grid-template-columns: 1fr 1fr; }
+    .bk-time, .bk-go { font: inherit; font-size: 1.05rem; min-height: 48px; border-radius: 10px; cursor: pointer; }
+    .bk-time { border: 2px solid var(--link); background: #fff; color: var(--link); font-weight: 600; }
+    .bk-time:hover { background: var(--note-bg); }
+    .bk-row.on .bk-time { background: var(--muted); border-color: var(--muted); color: #fff; }
+    .bk-go { border: 0; background: var(--link); color: #fff; font-weight: 600; }
+    .bk-go:hover { background: var(--link-hover); }
+    .bk-empty { margin: 0; color: var(--muted); font-size: 1rem; }
+    .bk-done { padding: 1.6rem 1.4rem 1.5rem; text-align: center; }
+    .bk-done:focus { outline: none; }
+    .bk-check { width: 56px; height: 56px; border-radius: 50%; background: var(--pass-bg); color: #1f7a45; display: flex; align-items: center; justify-content: center; margin: 0 auto .8rem; }
+    .bk-done h3 { margin: 0 0 .2rem; font-size: 1.3rem; color: var(--ink); }
+    .bk-done .bk-what { margin: 0 auto 1rem; color: var(--accent); }
+    .bk-facts { list-style: none; padding: .9rem 1rem; margin: 0 auto 1rem; max-width: 420px; background: var(--surface); border-radius: var(--radius); text-align: left; }
+    .bk-facts li { display: flex; gap: .7rem; align-items: center; padding: .25rem 0; color: var(--ink); }
+    .bk-facts svg { flex: none; color: var(--link); }
+    .bk-done p { max-width: 420px; margin: 0 auto .9rem; }
+    .bk-done .bk-sent { text-align: left; }
+    .bk-again { font: inherit; background: none; border: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: .3rem; }
+    @media (max-width: 700px) and (prefers-reduced-motion: no-preference) { .bk-acc { transition: grid-template-rows .45s ease, visibility .45s, margin-top .45s; } }
+    @media (max-width: 700px) {
+      .bk-main { grid-template-columns: 1fr; gap: 1.1rem; padding: 1rem .9rem 1.1rem; }
+      .bk-list { grid-template-columns: 1fr 1fr; max-height: none; overflow: visible; }
+      .bk-acc { display: grid; grid-template-rows: 0fr; visibility: hidden; margin-top: -1.1rem; }
+      .bk-acc.open { grid-template-rows: 1fr; visibility: visible; margin-top: 0; }
+      .bk-acc > .bk-times { overflow: hidden; min-height: 0; }
+      .bk-row.on { grid-column: 1 / -1; }
+    }
+    @media (prefers-reduced-motion: no-preference) { .next { transition: grid-template-rows .45s ease, visibility .45s; } }
+    /* Schedule panel: opens under the button (same form and calendar as the CESP application) */
+    .ap-book { max-width: var(--prose); margin: 0 auto; text-align: left; }
+    .ap-book .quiz-box { margin: 1.5rem 0 0; }
+    .ap-book .book-lead { margin: 1.1rem 0 0; }
+  </style>
+</head>
+<body class="home ap-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <img src="/assets/logo-flag.png?v=2" alt="" width="40" height="40">
+        <span><span class="brand-name">LearningBonds.ca</span><span class="brand-tag">Education savings information</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/">Learning Bond</a></li>
+          <li><a href="/education-savings-grant/">Education Savings Grant</a></li>
+          <li><a href="/faq/">FAQ</a></li>
+          <li><a class="nav-tool" href="/eligibility/">Check My Eligibility</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section process ap-first">
+      <div class="wrap">
+        <h1>The Advantage Plus Program</h1>
+        <p class="ap-sub">Building a financial foundation for your child’s future.</p>
+        <div class="ap-text">
+          <p>The Advantage Plus Program allows parents and grandparents to establish a long-term financial asset for a child, providing financial value and protection that can extend throughout their lifetime.</p>
+          <p>By starting early and contributing for a period of just 10 or 20 years, you can establish a financial asset that has the potential to continue growing through annual dividends, long after your scheduled contributions have ended.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-band">
+      <div class="home-band-inner">
+        <h2>How the program works</h2>
+        <div class="ap-text">
+          <p>The Advantage Plus Program combines guaranteed financial values, annual dividend potential, tax-advantaged growth and lifelong financial protection through participating life insurance.</p>
+        </div>
+        <ul class="facts">
+          <li><b>Limited contribution period:</b> Choose a contribution period of 10 or 20 years.</li>
+          <li><b>Guaranteed values:</b> Build a financial asset with guaranteed values established at the outset.</li>
+          <li><b>Annual dividends:</b> The program is eligible to receive annual dividends (current dividend scale interest rate: 6.40%), which can be reinvested to increase its financial value over time.</li>
+          <li><b>Long-term growth:</b> Reinvesting dividends creates the potential for compounded financial growth throughout your child’s lifetime.</li>
+          <li><b>Tax-advantaged growth:</b> Annual dividends can be reinvested to increase the program’s financial value without triggering annual taxation on that growth, allowing its value to compound in a tax-advantaged environment.</li>
+          <li><b>Financial flexibility:</b> Access available accumulated cash values as your child’s financial needs and priorities evolve.</li>
+          <li><b>Transfer of ownership:</b> When your child reaches adulthood, ownership can generally be transferred to them without immediate tax consequences, allowing them to take ownership of an established financial asset and benefit from its continued growth.</li>
+          <li><b>Lifelong protection:</b> Establish permanent financial protection for your child from an early age.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section process">
+      <div class="wrap">
+        <h2>Supporting your child through every stage of life</h2>
+        <div class="ap-text">
+          <p>As your child grows, their financial needs and priorities will change. The Advantage Plus Program is designed to provide financial value beyond any single stage of life.</p>
+        </div>
+        <ul class="ap-stages">
+          <li><h3><span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span>Education</h3><p>Help cover the cost of post-secondary education and reduce reliance on student loans.</p></li>
+          <li><h3><span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Home ownership</h3><p>Help your child with the purchase of their first home.</p></li>
+          <li><h3><span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg></span>Business ownership</h3><p>Provide access to capital to help start or grow a business.</p></li>
+          <li><h3><span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>Financial stability</h3><p>Provide an additional financial resource to help manage unexpected expenses or changes in personal circumstances.</p></li>
+          <li><h3><span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v8"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/></svg></span>Retirement</h3><p>Help supplement retirement savings through decades of potential accumulated growth.</p></li>
+          <li><h3><span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Family and legacy</h3><p>Provide long-term financial protection for your child and, eventually, their own family.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="home-band">
+      <div class="home-band-inner">
+        <h2>The advantage of starting early</h2>
+        <div class="ap-text">
+          <p>One of the most valuable resources a child has when it comes to building long-term wealth is time.</p>
+          <p>Establishing the program while your child is young allows more time for annual dividends to accumulate and contribute to the program’s overall financial value. When reinvested, these dividends can generate additional growth, creating a compounding effect over the course of your child’s lifetime.</p>
+          <p>Even after your scheduled contributions have ended, the program remains eligible to receive annual dividends, allowing its financial value to potentially continue increasing for decades.</p>
+          <p>Rather than saving exclusively for one milestone, you are establishing a financial resource that can adapt to your child’s needs throughout their life.</p>
+        </div>
+        <!-- Example figures: Advantage Plus summary calculator (iA PAR Wealth, 20-year payment, girl age 4, Ontario non-smoker,
+             2027 dividend scale 6.40%; budgets $1.50 / $2 / $3 a day, coverage in $5,000 steps). Recomputed 2026-12-17 from new iA EVO illustrations (2027 scale).
+             Wording in this box is Claude's draft for Todd to review. -->
+        <figure class="ap-ex" aria-labelledby="ex-title">
+          <h3 id="ex-title">Example: starting at age 4</h3>
+          <p class="ap-ex-who" id="ap-who"></p>
+          <div class="ap-tiles">
+            <div class="ap-tile"><p class="k">Total contributions</p><div class="v" id="ap-paid"></div><p class="s">Fully paid at age 24</p></div>
+            <div class="ap-tile"><p class="k">Projected cash value at 65</p><div class="v" id="ap-cash"></div><p class="s">Dividend scale rate: 6.40%</p></div>
+            <div class="ap-tile"><p class="k">Projected coverage at 65</p><div class="v" id="ap-cover"></div><p class="s" id="ap-init"></p></div>
+          </div>
+          <div class="ap-legend" aria-hidden="true"><span><i style="background:#2b62b0"></i>Projected cash value</span><span><i style="background:#b8333a"></i>Projected coverage</span><span><i class="line"></i>Total contributions</span></div>
+          <div class="ap-chart" id="ap-chart"><div class="ap-tip" id="ap-tip" hidden></div></div>
+          <p class="ap-pick-hint" id="ap-pick-hint">Choose an amount to see its projected values</p>
+          <div class="ap-pick" role="group" aria-labelledby="ap-pick-hint">
+            <button type="button" data-k="0" aria-pressed="true">$1.35 a day</button>
+            <button type="button" data-k="1" aria-pressed="false">$1.90 a day</button>
+            <button type="button" data-k="2" aria-pressed="false">$2.85 a day</button>
+          </div>
+          <div class="sr"><table>
+            <caption>Projected values by age</caption>
+            <thead><tr><th>Age</th><th>Projected cash value</th><th>Projected coverage</th></tr></thead>
+            <tbody id="ap-rows"></tbody>
+          </table></div>
+          <p class="ap-fine">Projected values are based on the current dividend scale and are not guaranteed.</p>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section process">
+      <div class="wrap">
+        <h2>Explore the options available for your child</h2>
+        <div class="ap-text">
+          <p>An Advantage Plus Program Review session provides an opportunity to learn more about the program and understand what it could provide for your child.</p>
+          <p>During your session, an advisor will review:</p>
+        </div>
+        <ul class="ap-list">
+          <li>Available contribution amounts and payment periods</li>
+          <li>Guaranteed financial values</li>
+          <li>How annual dividends contribute to long-term growth</li>
+          <li>Projected financial values at different stages of your child’s life</li>
+          <li>Options for accessing accumulated funds</li>
+          <li>Lifelong financial protection</li>
+        </ul>
+        <div class="ap-text">
+          <p>Your session takes approximately 20 minutes and is conducted over Zoom.</p>
+          <p>There are no fees for your review session or for the assistance provided by your advisor, and there is no obligation to participate.</p>
+        </div>
+        <div class="program-cta"><button class="btn btn-wide" type="button" id="ap-open" aria-expanded="false" aria-controls="ap-book">Schedule Your Advantage Plus Program Review <span aria-hidden="true">&rarr;</span></button></div>
+        <!-- Opens under the button: the client's details, then the booking calendar (our own, on sessions.grants.education).
+             Questions, labels and the two lines under "Schedule your..." copied from the CESP application form ("CESP advisor" -> "advisor"). -->
+        <div class="next ap-book" id="ap-book">
+          <div class="next-in">
+            <form class="quiz-box" id="form1" novalidate>
+              <div class="quiz-q">
+                <h2 class="sec-title" id="book-title" tabindex="-1">Province of residence</h2>
+                <label for="province">Which <strong>province or territory</strong> do you live in?</label>
+                <select class="select" id="province">
+                  <option value="">Select your province or territory…</option>
+                  <option>Alberta</option><option>British Columbia</option><option>Manitoba</option>
+                  <option>New Brunswick</option><option>Newfoundland and Labrador</option><option>Nova Scotia</option>
+                  <option>Ontario</option><option>Prince Edward Island</option><option>Quebec</option>
+                  <option>Saskatchewan</option><option>Northwest Territories</option><option>Nunavut</option><option>Yukon</option>
+                </select>
+              </div>
+
+              <div class="quiz-q">
+                <h2 class="sec-title">Your children</h2>
+                <label for="kids">How many <strong>children</strong> would you like to include?</label>
+                <select class="select" id="kids">
+                  <option value="">Select a number…</option>
+                  <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+                </select>
+              </div>
+
+              <div class="quiz-q" id="kids-q" hidden>
+                <p class="q">Tell us about each <strong>child</strong>.</p>
+                <p class="hint">First name and year of birth only.</p>
+                <div class="child-head" aria-hidden="true"><span>First name</span><span>Year of birth</span></div>
+                <div id="child-rows"></div>
+              </div>
+
+              <div class="quiz-q">
+                <h2 class="sec-title">Your information</h2>
+                <div class="field">
+                  <label for="first-name">First name</label>
+                  <input class="text-in" type="text" id="first-name" name="firstName" autocomplete="given-name">
+                </div>
+                <div class="field">
+                  <label for="last-name">Last name</label>
+                  <input class="text-in" type="text" id="last-name" name="lastName" autocomplete="family-name">
+                </div>
+                <div class="field">
+                  <label for="email">Email address</label>
+                  <input class="text-in" type="email" id="email" name="email" autocomplete="email">
+                  <p class="field-err" id="email-err" hidden>Please enter a valid email address.</p>
+                </div>
+                <div class="field">
+                  <label for="phone">Phone number</label>
+                  <input class="text-in" type="tel" id="phone" name="phone" autocomplete="tel">
+                  <p class="field-err" id="phone-err" hidden>Please enter a 10-digit phone number.</p>
+                </div>
+              </div>
+
+              <div class="quiz-actions">
+                <p class="req-error" id="req-error" role="alert" hidden>Please complete all of the required fields before continuing.</p>
+                <button class="btn btn-wide" type="submit" id="continue">Continue <span aria-hidden="true">&rarr;</span></button>
+                <p class="send-error" id="send-error" role="alert" hidden>Your answers could not be sent. Please check your connection and try again.</p>
+              </div>
+              <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+              <div class="next" id="next">
+                <div class="next-in">
+                  <div class="next-body">
+                    <h2 class="sec-title" id="next-title" tabindex="-1">Schedule your Advantage Plus Program Review session</h2>
+                    <p>A typical session takes approximately 20 minutes and is conducted over Zoom, allowing your advisor to share their screen and guide you through the program.</p>
+                    <p>From the calendar below, please choose a <strong>day</strong> and <strong>time</strong> that works best for you.</p>
+          <div class="bk" id="bk">
+            <div class="bk-main" id="bk-main">
+              <div class="bk-cal">
+                <div class="bk-month">
+                  <button type="button" class="bk-nav" id="bk-prev" aria-label="Previous month">&lsaquo;</button>
+                  <h3 id="bk-mtitle" aria-live="polite"></h3>
+                  <button type="button" class="bk-nav" id="bk-next" aria-label="Next month">&rsaquo;</button>
+                </div>
+                <div class="bk-week" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+                <div class="bk-days" id="bk-days"></div>
+                <div class="bk-tz">
+                  <label for="bk-tz">Times are shown in:</label>
+                  <select class="select" id="bk-tz"></select>
+                </div>
+              </div>
+              <div class="bk-acc" id="bk-acc"><div class="bk-times" id="bk-times" aria-live="polite"></div></div>
+            </div>
+            <div class="bk-done" id="bk-done" tabindex="-1" hidden>
+              <div class="bk-check"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+              <h3>Your session is booked</h3>
+              <p class="bk-what">Advantage Plus Program Review session</p>
+              <ul class="bk-facts">
+                <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="bk-d-date"></span></li>
+                <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="bk-d-time"></span></li>
+                <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg><span>Zoom, with your advisor</span></li>
+              </ul>
+              <p class="bk-sent">We have sent the details, the Zoom link and a calendar invite to <strong id="bk-d-email"></strong>.</p>
+              <p><a class="bk-again" id="bk-page" href="#">View or change your session</a></p>
+            </div>
+          </div>
+                    <p class="bk-empty" id="bk-error" role="alert" hidden></p>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <div class="footer-brand"><img src="/assets/logo-flag.png?v=2" alt="" width="32" height="32"> LearningBonds.ca</div>
+          <p>An education savings resource that helps Canadian families access the Canada Learning Bond and other government education savings grants their children may be eligible to receive.</p>
+        </div>
+        <div>
+          <h2>Resources</h2>
+          <ul>
+            <li><a href="/eligibility/">Check My Eligibility</a></li>
+            <li><a href="/">Canada Learning Bond</a></li>
+            <li><a href="/education-savings-grant/">Education Savings Grant</a></li>
+            <li><a href="/faq/">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>About</h2>
+          <ul>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/privacy-policy/">Privacy</a></li>
+            <li><a href="/terms-of-use/">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; LearningBonds.ca 2026</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var b = document.querySelector('.nav-toggle'), n = document.getElementById('site-nav');
+      if (!b || !n) return;
+      b.addEventListener('click', function () {
+        var open = n.classList.toggle('open');
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    })();
+  </script>
+  <script>
+    // Example chart: projected cash value and coverage at each age, with total contributions as a dashed line.
+    // Three budgets; the buttons under the chart switch between them.
+    (function () {
+      var SETS = [
+        { day: 1.35, face: 25000, paid: 9887, rows: [[18, 5089, 43171], [25, 9261, 61468], [35, 18269, 88069], [45, 34079, 119623], [55, 61925, 159772], [65, 110380, 213325]] },
+        { day: 1.90, face: 35000, paid: 13842, rows: [[18, 7124, 60440], [25, 12965, 86055], [35, 25577, 123296], [45, 47711, 167472], [55, 86695, 223681], [65, 154531, 298655]] },
+        { day: 2.85, face: 60000, paid: 20827, rows: [[18, 12213, 103611], [25, 22226, 147523], [35, 43847, 211365], [45, 81790, 287095], [55, 148620, 383453], [65, 264911, 511980]] }
+      ];
+      var CASH = '#2b62b0', COVER = '#b8333a', INK = '#1c2630', MUTED = '#5b6672', GRID = '#e3e7ec';
+      var box = document.getElementById('ap-chart'), tip = document.getElementById('ap-tip'), cur = SETS[0];
+      var money = function (n) { return '$' + n.toLocaleString('en-CA'); };
+      var short = function (n) { return n >= 1000 ? '$' + Math.round(n / 1000) + 'k' : '$' + n; };
+      var $ = function (id) { return document.getElementById(id); };
+      function fill() {
+        var last = cur.rows[cur.rows.length - 1];
+        $('ap-who').textContent = 'About $' + cur.day.toFixed(2) + ' a day for 20 years, for a 4‑year‑old girl.';
+        $('ap-paid').textContent = money(cur.paid);
+        $('ap-cash').textContent = money(last[1]);
+        $('ap-cover').textContent = money(last[2]);
+        $('ap-init').textContent = 'Initial coverage: ' + money(cur.face);
+        $('ap-rows').innerHTML = cur.rows.map(function (d) { return '<tr><td>' + d[0] + '</td><td>' + money(d[1]) + '</td><td>' + money(d[2]) + '</td></tr>'; }).join('');
+        draw();
+      }
+      function draw() {
+        var DATA = cur.rows, PAID = cur.paid, top = DATA[DATA.length - 1][2];
+        var step = [50000, 100000, 200000].filter(function (st) { return Math.ceil(top / st) <= 6; })[0], max = Math.ceil(top / step) * step;
+        var W = Math.max(280, box.clientWidth), narrow = W < 480, H = narrow ? 250 : 300, fs = narrow ? 11 : 12;
+        var L = narrow ? 40 : 48, R = 4, T = 26, B = 30, pw = W - L - R, ph = H - T - B;
+        var y = function (v) { return T + ph - v / max * ph; };
+        var g = pw / DATA.length, bw = Math.min(34, (g - (narrow ? 24 : 14)) / 2), s = '';
+        for (var v = 0; v <= max; v += step) {
+          s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + GRID + '" stroke-width="1"/>' +
+            '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="12" fill="' + MUTED + '">' + short(v) + '</text>';
+        }
+        var bar = function (x, v, c) { var h = Math.max(1, y(0) - y(v)), r = Math.min(4, h);
+          return '<path d="M' + x + ',' + y(0) + 'V' + (y(v) + r) + 'Q' + x + ',' + y(v) + ' ' + (x + r) + ',' + y(v) + 'H' + (x + bw - r) + 'Q' + (x + bw) + ',' + y(v) + ' ' + (x + bw) + ',' + (y(v) + r) + 'V' + y(0) + 'Z" fill="' + c + '"/>'; };
+        DATA.forEach(function (d, i) {
+          var cx = L + g * i + g / 2, x1 = cx - bw - 1, x2 = cx + 1;
+          s += bar(x1, d[1], CASH) + bar(x2, d[2], COVER);
+          s += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" font-size="12" fill="' + MUTED + '">' + (i ? '' : 'Age ') + d[0] + '</text>';
+          if (i === DATA.length - 1) {
+            // On a phone the bars are too thin for a centred label, so the cash value label ends at the blue bar's right edge
+            // and never runs into the red bar beside it.
+            s += '<text class="lab-cash" x="' + (narrow ? x1 + bw : x1 + bw / 2) + '" y="' + (y(d[1]) - 6) + '" text-anchor="' + (narrow ? 'end' : 'middle') + '" font-size="' + fs + '" font-weight="600" fill="' + INK + '">' + short(d[1]) + '</text>';
+            s += '<text class="lab-cover" x="' + (narrow ? x2 + bw : x2 + bw / 2) + '" y="' + (y(d[2]) - 6) + '" text-anchor="' + (narrow ? 'end' : 'middle') + '" font-size="' + fs + '" font-weight="600" fill="' + INK + '">' + short(d[2]) + '</text>';
+          }
+          s += '<rect class="hit" data-i="' + i + '" x="' + (L + g * i) + '" y="' + T + '" width="' + g + '" height="' + ph + '" fill="transparent"/>';
+        });
+        s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(PAID) + '" y2="' + y(PAID) + '" stroke="#6b7785" stroke-width="2" stroke-dasharray="5 4"/>';
+        s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#b8c3ce" stroke-width="1"/>';
+        var svg = box.querySelector('svg'); if (svg) svg.remove();
+        box.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Projected cash value and coverage by age, from age 18 to 65, with total contributions of ' + money(PAID) + '.">' + s + '</svg>');
+      }
+      document.querySelectorAll('.ap-pick button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          cur = SETS[+btn.dataset.k];
+          document.querySelectorAll('.ap-pick button').forEach(function (o) { o.setAttribute('aria-pressed', o === btn ? 'true' : 'false'); });
+          fill();
+        });
+      });
+      box.addEventListener('pointermove', function (e) {
+        var h = e.target.closest('.hit'); if (!h) { tip.hidden = true; return; }
+        var d = cur.rows[+h.dataset.i], r = box.getBoundingClientRect(), hr = h.getBoundingClientRect();
+        tip.innerHTML = '<b>Age ' + d[0] + '</b><i style="background:' + CASH + '"></i>Cash value ' + money(d[1]) + '<br><i style="background:' + COVER + '"></i>Coverage ' + money(d[2]) + '<br><span style="color:' + MUTED + '">Total contributions ' + money(cur.paid) + '</span>';
+        tip.hidden = false;
+        var x = Math.min(Math.max(hr.left - r.left + hr.width / 2, 90), r.width - 90);
+        tip.style.left = x + 'px'; tip.style.top = (e.clientY - r.top - 12) + 'px';
+      });
+      box.addEventListener('pointerleave', function () { tip.hidden = true; });
+      fill(); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(draw, 100); });
+    })();
+  </script>
+  <script>
+    (function () {
+      var rows = document.getElementById('child-rows'), kidsQ = document.getElementById('kids-q');
+      var y = new Date().getFullYear(), years = '<option value="">Year</option>';
+      for (var k = y; k >= y - 20; k--) years += '<option>' + k + '</option>';
+      function draw(n) {
+        var html = '';
+        for (var i = 1; i <= n; i++) {
+          html += '<div class="child-row"><input class="text-in" type="text" aria-label="Child ' + i + ' first name" autocomplete="off">' +
+            '<select class="select" aria-label="Child ' + i + ' year of birth">' + years + '</select></div>';
+        }
+        var had = [].map.call(rows.querySelectorAll('.child-row'), function (r) { return [r.querySelector('input').value, r.querySelector('select').value]; });
+        rows.innerHTML = html; kidsQ.hidden = !n;
+        rows.querySelectorAll('.child-row').forEach(function (r, i) { if (had[i]) { r.querySelector('input').value = had[i][0]; r.querySelector('select').value = had[i][1]; } });
+      }
+      document.getElementById('kids').addEventListener('change', function () { draw(+this.value || 0); });
+      var form = document.getElementById('form1'), next = document.getElementById('next');
+      var still0 = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // The Schedule button opens the form under it (and closes it again).
+      var openBtn = document.getElementById('ap-open'), book = document.getElementById('ap-book');
+      openBtn.addEventListener('click', function () {
+        var open = !book.classList.contains('open');
+        book.classList.toggle('open', open); openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open) return;
+        setTimeout(function () {
+          document.getElementById('book-title').focus({ preventScroll: true });
+          book.scrollIntoView({ block: 'start', behavior: still0 ? 'auto' : 'smooth' });
+        }, still0 ? 0 : 450);
+      });
+      // From the eligibility results: the child's first name and the province are filled in.
+      (function () {
+        var q = new URLSearchParams(location.search), P = { AB: 'Alberta', BC: 'British Columbia', MB: 'Manitoba', NB: 'New Brunswick', NL: 'Newfoundland and Labrador', NS: 'Nova Scotia', ON: 'Ontario', PE: 'Prince Edward Island', QC: 'Quebec', SK: 'Saskatchewan', NT: 'Northwest Territories', NU: 'Nunavut', YT: 'Yukon' };
+        if (P[q.get('prov')]) document.getElementById('province').value = P[q.get('prov')];
+        if (q.get('name')) { document.getElementById('kids').value = '1'; draw(1); document.querySelector('.child-row input').value = q.get('name').slice(0, 60); }
+      })();
+      var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Continue opens the next step under the questions; the answers stay where they are.
+      function openNext(instant) {
+        if (instant) next.style.transition = 'none';
+        next.classList.add('open');
+        document.getElementById('next-title').focus({ preventScroll: true });
+        setTimeout(function () { next.scrollIntoView({ block: 'start', behavior: instant || still ? 'auto' : 'smooth' }); }, instant || still ? 0 : 450);
+      }
+      // Continue sends the answers to the dashboard (once), then opens the next step.
+      // The dashboard server. ?api=local on Todd's local preview sends to a local test server instead.
+      var BASE = location.hostname === '127.0.0.1' && /api=local/.test(location.search) ? 'http://127.0.0.1:8798' : 'https://sessions.grants.education';
+      var API = BASE + '/ap-application', sent = false;
+      var btn = document.getElementById('continue'), err = document.getElementById('send-error');
+      function val(id) { return document.getElementById(id).value.trim(); }
+      function answers() {
+        return {
+          province: val('province'),
+          children: [].map.call(document.querySelectorAll('.child-row'), function (r) { return { name: r.querySelector('input').value.trim(), year: r.querySelector('select').value }; }),
+          firstName: val('first-name'), lastName: val('last-name'), email: val('email'), phone: val('phone'),
+          website: val('website')
+        };
+      }
+      // Every question is required. Empty ones turn red (and turn back as soon as they are filled in).
+      var reqErr = document.getElementById('req-error');
+      function mark(el, bad) { el.classList.toggle('bad', bad); return bad; }
+      function emailOk(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+      function phoneOk(v) { var d = v.replace(/\D/g, ''); return d.length === 10 || (d.length === 11 && d[0] === '1'); }
+      function check(show) {
+        var bad = [];
+        function need(el, isBad) { if (show || el.classList.contains('bad')) mark(el, isBad); if (isBad) bad.push(el); }
+        need(document.getElementById('province'), !val('province'));
+        need(document.getElementById('kids'), !val('kids'));
+        document.querySelectorAll('.child-row').forEach(function (r) {
+          need(r.querySelector('input'), !r.querySelector('input').value.trim());
+          need(r.querySelector('select'), !r.querySelector('select').value);
+        });
+        need(document.getElementById('first-name'), !val('first-name'));
+        need(document.getElementById('last-name'), !val('last-name'));
+        var em = val('email'), ph = val('phone');
+        need(document.getElementById('email'), !emailOk(em));
+        need(document.getElementById('phone'), !phoneOk(ph));
+        if (show || document.getElementById('email').classList.contains('bad')) document.getElementById('email-err').hidden = !em || emailOk(em);
+        if (show || document.getElementById('phone').classList.contains('bad')) document.getElementById('phone-err').hidden = !ph || phoneOk(ph);
+        form.querySelectorAll('.quiz-q').forEach(function (q) { q.classList.toggle('missing', !!q.querySelector('.bad')); });
+        if (!bad.length) reqErr.hidden = true; else if (show) reqErr.hidden = false;
+        return bad;
+      }
+      // Once marked, a field clears as soon as it is answered.
+      form.addEventListener('input', function () { if (!reqErr.hidden || form.querySelector('.bad')) check(false); });
+      form.addEventListener('change', function () { if (!reqErr.hidden || form.querySelector('.bad')) check(false); });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (sent) { openNext(false); return; }
+        var missing = check(true);
+        if (missing.length) {
+          var first = missing[0].closest('.quiz-q') || missing[0];
+          first.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+          return;
+        }
+        btn.disabled = true; err.hidden = true;
+        fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(answers()) })
+          .then(function (r) { return r.ok ? r.json() : { success: false }; })
+          .then(function (d) { if (!d.success) throw new Error('not sent'); sent = true; window.CESPBooking.start(BASE, d.id, d.bookToken, val('province'), val('email')); openNext(false); })
+          .catch(function () { err.hidden = false; })
+          .then(function () { btn.disabled = false; });
+      });
+    })();
+  </script>
+  <script>
+    // The booking calendar: open times from the dashboard server (its Availability tab), shown in the
+    // client's province time. Confirm books the time and shows the session; the server sends the emails.
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      var fmts = {};
+      function parts(tz, ms) { var f = fmts[tz] || (fmts[tz] = new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })); var o = {}; f.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; }); return o; }
+      function key(y, mo, d) { return y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+      function clock(m) { var h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' a.m.' : ' p.m.'); }
+      function dayName(k) { var p = k.split('-'), dt = new Date(Date.UTC(+p[0], p[1] - 1, +p[2])); return DAYS[dt.getUTCDay()] + ', ' + MONTHS[dt.getUTCMonth()] + ' ' + dt.getUTCDate(); }
+
+      var tzSel = $('bk-tz'), daysEl = $('bk-days'), timesEl = $('bk-times'), title = $('bk-mtitle'), errEl = $('bk-error');
+      var phone = matchMedia('(max-width: 700px)'), acc = $('bk-acc');
+      var base, entry, token, email, len = 20, slots = [], tz = 'America/Toronto', byDay = {}, view, picked = null, chosen = null, busy = false, booked = false;
+      var todayK, firstK, lastK;
+      function zoneName() { return tzSel.options[tzSel.selectedIndex] ? tzSel.options[tzSel.selectedIndex].text.split(' (')[0] : ''; }
+      function bucket() {
+        byDay = {};
+        slots.forEach(function (ms) { var o = parts(tz, ms), k = o.year + '-' + o.month + '-' + o.day; (byDay[k] = byDay[k] || []).push({ ms: ms, m: (+o.hour % 24) * 60 + +o.minute }); });
+        var a = parts(tz, Date.now()); todayK = a.year + '-' + a.month + '-' + a.day;
+        var ks = Object.keys(byDay).sort(); firstK = ks[0]; lastK = ks[ks.length - 1];
+      }
+      function drawMonth() {
+        var y = view[0], mo = view[1];
+        title.textContent = MONTHS[mo] + ' ' + y;
+        var start = new Date(Date.UTC(y, mo, 1)).getUTCDay(), n = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), html = '';
+        for (var i = 0; i < start; i++) html += '<span></span>';
+        for (var d = 1; d <= n; d++) {
+          var k = key(y, mo, d), cnt = (byDay[k] || []).length, today = k === todayK ? ' today' : '';
+          if (cnt) html += '<button type="button" class="bk-day' + today + '" data-k="' + k + '" aria-pressed="' + (k === picked) + '" aria-label="' + dayName(k) + ', ' + cnt + (cnt === 1 ? ' time' : ' times') + ' available">' + d + '</button>';
+          else html += '<span class="bk-day' + today + '" aria-hidden="true">' + d + '</span>';
+        }
+        daysEl.innerHTML = html;
+        var lo = Math.min(+firstK.slice(0, 4) * 12 + (firstK.slice(5, 7) - 1), +todayK.slice(0, 4) * 12 + (todayK.slice(5, 7) - 1));
+        $('bk-prev').disabled = y * 12 + mo <= lo;
+        $('bk-next').disabled = y * 12 + mo >= +lastK.slice(0, 4) * 12 + (lastK.slice(5, 7) - 1);
+      }
+      function drawTimes() {
+        if (!picked || !byDay[picked]) { timesEl.innerHTML = '<p class="bk-empty">Choose a day to see the available times.</p>'; return; }
+        timesEl.innerHTML = '<h3>' + dayName(picked) + '</h3><p class="bk-sub">' + len + '-minute session on Zoom</p><div class="bk-list">' +
+          byDay[picked].map(function (s) {
+            var on = chosen === s.ms;
+            return '<div class="bk-row' + (on ? ' on' : '') + '"><button type="button" class="bk-time" data-ms="' + s.ms + '" aria-pressed="' + on + '">' + clock(s.m) + '</button>' +
+              (on ? '<button type="button" class="bk-go" data-ms="' + s.ms + '"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Booking...' : 'Confirm') + '</button>' : '') + '</div>';
+          }).join('') + '</div>';
+      }
+      function pick(k) {
+        picked = k; chosen = null; drawMonth(); drawTimes();
+        if (phone.matches) { acc.classList.add('open'); $('bk').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+      }
+      function refresh(keepDay) {
+        if (!slots.length) {
+          $('bk-main').hidden = true;
+          showError('There are no times available right now. Please check back soon, or contact us and we will arrange a time with you.');
+          return;
+        }
+        $('bk-main').hidden = false;
+        bucket();
+        if (!keepDay || !byDay[picked]) picked = phone.matches ? null : firstK;
+        if (!picked) acc.classList.remove('open');
+        var v = picked || firstK; chosen = null; view = [+v.slice(0, 4), v.slice(5, 7) - 1];
+        drawMonth(); drawTimes();
+      }
+      function showError(t) { errEl.textContent = t; errEl.hidden = !t; }
+      function load(keepDay) {
+        return fetch(base + '/booking/times?program=ap&province=' + encodeURIComponent(window.CESPBooking.province))
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (!j.ok) throw new Error('times');
+            len = j.minutes || 20;
+            if (!tzSel.options.length) { tzSel.innerHTML = j.zones.map(function (z) { return '<option value="' + z[0] + '">' + z[1] + '</option>'; }).join(''); tz = tzSel.value = j.zone; }
+            slots = j.slots.map(Date.parse); showError(''); refresh(keepDay);
+          })
+          .catch(function () { $('bk-main').hidden = true; showError('The calendar could not be loaded. Please refresh the page and try again.'); });
+      }
+
+      daysEl.addEventListener('click', function (e) { var b = e.target.closest('button[data-k]'); if (b) pick(b.dataset.k); });
+      timesEl.addEventListener('click', function (e) {
+        if (busy) return;
+        var go = e.target.closest('.bk-go'); if (go) { book(+go.dataset.ms); return; }
+        var b = e.target.closest('.bk-time'); if (!b) return;
+        chosen = +b.dataset.ms === chosen ? null : +b.dataset.ms; drawTimes();
+        var c = timesEl.querySelector('.bk-go'); if (c) c.focus();
+      });
+      $('bk-prev').addEventListener('click', function () { view = view[1] ? [view[0], view[1] - 1] : [view[0] - 1, 11]; drawMonth(); });
+      $('bk-next').addEventListener('click', function () { view = view[1] < 11 ? [view[0], view[1] + 1] : [view[0] + 1, 0]; drawMonth(); });
+      tzSel.addEventListener('change', function () { tz = tzSel.value; refresh(true); });
+
+      function book(ms) {
+        busy = true; showError(''); drawTimes();
+        fetch(base + '/booking/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ program: 'ap', entry: entry, token: token, slot: new Date(ms).toISOString(), tz: tz }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            busy = false;
+            if (j.ok || j.already) { done(j.ok ? ms : null, j.page); return; }
+            if (j.taken) { showError('Sorry, that time was just taken. Please choose another time.'); load(true); return; }
+            throw new Error('not booked');
+          })
+          .catch(function () { busy = false; drawTimes(); showError('Your session could not be booked. Please try again.'); });
+      }
+      function done(ms, page) {
+        booked = true;
+        if (ms) {
+          var o = parts(tz, ms), k = o.year + '-' + o.month + '-' + o.day, m = (+o.hour % 24) * 60 + +o.minute;
+          $('bk-d-date').textContent = dayName(k) + ', ' + o.year;
+          $('bk-d-time').textContent = clock(m) + ' to ' + clock(m + len) + ' (' + zoneName() + ')';
+        }
+        $('bk-d-email').textContent = email || 'your email address';
+        $('bk-page').href = page;
+        $('bk-main').hidden = true;
+        var d = $('bk-done'); d.hidden = false; d.focus();
+      }
+      // Called by the form once the answers are saved.
+      window.CESPBooking = {
+        province: 'Ontario',
+        start: function (b, id, tok, province, mail) {
+          base = b; entry = id; token = tok; email = mail; this.province = province || 'Ontario';
+          if (!booked) load(false);
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

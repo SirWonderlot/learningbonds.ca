@@ -342,12 +342,12 @@
         '<p class="hint">These estimates are based on an average annual rate of return of 6% until your child turns 18. Actual investment growth may vary and is not guaranteed.</p></div>';
     }
 
-    // Advantage Plus: a link to the full page for each child aged 18 and under, with their first
-    // name, age and gender filled in. The card is left out when no child is 18 or under.
+    // Advantage Plus: a link to the program page for each child aged 18 and under, with their first
+    // name and the province filled in on its booking form. The card is left out when no child is 18 or under.
     var apKids = all().map(function (c, i) { return [c, i]; }).filter(function (x) { return +x[0].age <= 18; });
     document.getElementById('ap-card').hidden = !apKids.length;
     document.getElementById('ap-links').innerHTML = apKids.map(function (x) {
-      var c = x[0], url = '/advantage-plus/?name=' + encodeURIComponent(nameOf(c, x[1])) + '&age=' + c.age + '&sex=' + c.sex;
+      var c = x[0], url = '/advantage-plus-program/?name=' + encodeURIComponent(c.name || '') + '&prov=' + encodeURIComponent(province.value);
       return '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">' + (apKids.length > 1 ? 'Learn more for ' + esc(nameOf(c, x[1])) : 'Learn more') + '</a>';
     }).join('');
 
