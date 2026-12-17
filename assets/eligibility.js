@@ -343,8 +343,10 @@
     }
 
     // Advantage Plus: a link to the program page for each child aged 18 and under, with their first
-    // name and the province filled in on its booking form. The card is left out when no child is 18 or under.
+    // name and the province filled in on its booking form. The card is left out when no child is 18 or under,
+    // and outside Ontario and British Columbia (the only provinces where the program is offered, Todd 2026-12-17).
     var apKids = all().map(function (c, i) { return [c, i]; }).filter(function (x) { return +x[0].age <= 18; });
+    if (province.value !== 'ON' && province.value !== 'BC') apKids = [];
     document.getElementById('ap-card').hidden = !apKids.length;
     document.getElementById('ap-links').innerHTML = apKids.map(function (x) {
       var c = x[0], url = '/advantage-plus-program/?name=' + encodeURIComponent(c.name || '') + '&prov=' + encodeURIComponent(province.value);
