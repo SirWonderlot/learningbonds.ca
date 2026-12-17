@@ -110,6 +110,15 @@ body.gp .limits thead th { background: #dbe7f6; }
 body.gp .limits tbody tr:nth-child(even) th, body.gp .limits tbody tr:nth-child(even) td { background: #f7fafd; }
 @media (max-width: 640px) { .facts.card { padding: .1rem 1rem; } }
     main > .gp-section:last-child { padding-bottom: 0; }
+    /* How to apply: province drop-down opens the matching answer (accordion) */
+    .prov-pick { margin-top: 2rem; }
+    .prov-pick label { display: block; margin: 0 0 .7rem; color: var(--ink); }
+    .prov-ans { display: grid; grid-template-rows: 0fr; visibility: hidden; }
+    .prov-ans.open { grid-template-rows: 1fr; visibility: visible; }
+    .prov-ans-in { overflow: hidden; min-height: 0; }
+    .prov-ans-body { padding-top: 1.25rem; }
+    .prov-ans-body > .apply-note { margin-top: 0; }
+    @media (prefers-reduced-motion: no-preference) { .prov-ans { transition: grid-template-rows .4s ease, visibility .4s; } }
   </style>
 </head>
 <body class="gp">
@@ -193,18 +202,32 @@ body.gp .limits tbody tr:nth-child(even) th, body.gp .limits tbody tr:nth-child(
         <li><b>Apply for the grant</b><span>When you open the RESP, your provider will help you apply for the Canada Education Savings Grant, the Canada Learning Bond and any provincial grants at the same time.</span></li>
         <li><b>Contribute to the RESP</b><span>The grant is paid on the money you contribute. It is deposited into your child's RESP within 6 to 8 weeks of an eligible contribution.</span></li>
       </ol>
-      <h3 class="apply-head">Ontario and British Columbia</h3>
-      <p class="apply-note">We can help you open an RESP and apply for the Canada Education Savings Grant and the Canada Learning Bond. There is no cost to apply.</p>
-      <ul class="prov-list pair">
-        <li><a class="btn" href="/apply/">Start your application</a></li>
-        <li><a class="btn btn-line" href="/eligibility/">Check eligibility for the Canada Learning Bond</a></li>
-      </ul>
-      <h3 class="apply-head">All other provinces and territories</h3>
-      <p class="apply-note">The Government of Canada explains how to open an RESP and apply, and lists RESP providers.</p>
-      <ul class="prov-list pair">
-        <li><a class="btn btn-line" href="https://www.canada.ca/en/services/benefits/education/education-savings/opening-plan.html" target="_blank" rel="noopener">Open an RESP and apply</a></li>
-        <li><a class="btn btn-line" href="https://www.canada.ca/en/employment-social-development/programs/canada-education-savings/resp-promoters-list.html" target="_blank" rel="noopener">List of RESP providers</a></li>
-      </ul>
+      <div class="prov-pick">
+        <label for="esg-prov">Which <strong>province or territory</strong> do you live in?</label>
+        <select class="select" id="esg-prov">
+          <option value="">Select your province or territory…</option>
+          <option value="AB">Alberta</option><option value="BC">British Columbia</option><option value="MB">Manitoba</option>
+          <option value="NB">New Brunswick</option><option value="NL">Newfoundland and Labrador</option><option value="NS">Nova Scotia</option>
+          <option value="ON">Ontario</option><option value="PE">Prince Edward Island</option><option value="QC">Québec</option>
+          <option value="SK">Saskatchewan</option><option value="NT">Northwest Territories</option><option value="NU">Nunavut</option><option value="YT">Yukon</option>
+        </select>
+      </div>
+      <!-- Ontario and British Columbia: we help them apply -->
+      <div class="prov-ans" id="ans-help" aria-live="polite"><div class="prov-ans-in"><div class="prov-ans-body">
+        <p class="apply-note">We can help you open an RESP and apply for the Canada Education Savings Grant and the Canada Learning Bond. There is no cost to apply.</p>
+        <ul class="prov-list pair">
+                <li><a class="btn" href="/apply/">Start your application</a></li>
+                <li><a class="btn btn-line" href="/eligibility/">Check eligibility for the Canada Learning Bond</a></li>
+        </ul>
+      </div></div></div>
+      <!-- Every other province and territory: the Government of Canada -->
+      <div class="prov-ans" id="ans-gov" aria-live="polite"><div class="prov-ans-in"><div class="prov-ans-body">
+        <p class="apply-note">The Government of Canada explains how to open an RESP and apply, and lists RESP providers.</p>
+        <ul class="prov-list pair">
+                <li><a class="btn btn-line" href="https://www.canada.ca/en/services/benefits/education/education-savings/opening-plan.html" target="_blank" rel="noopener">Open an RESP and apply</a></li>
+                <li><a class="btn btn-line" href="https://www.canada.ca/en/employment-social-development/programs/canada-education-savings/resp-promoters-list.html" target="_blank" rel="noopener">List of RESP providers</a></li>
+        </ul>
+      </div></div></div>
       <p class="gp-source">Source: <a href="https://www.canada.ca/en/services/benefits/education/education-savings/savings-grant.html" target="_blank" rel="noopener">Government of Canada</a> | <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-education-savings-plans-resps/canada-education-savings-programs-cesp/canada-education-savings-grant-cesg.html" target="_blank" rel="noopener">Canada Revenue Agency</a> | Information reviewed December 2026.</p>
     </section>
   </main>
@@ -246,6 +269,17 @@ body.gp .limits tbody tr:nth-child(even) th, body.gp .limits tbody tr:nth-child(
       b.addEventListener('click', function () {
         var open = n.classList.toggle('open');
         b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var sel = document.getElementById('esg-prov'), help = document.getElementById('ans-help'), gov = document.getElementById('ans-gov');
+      if (!sel) return;
+      sel.addEventListener('change', function () {
+        var v = sel.value;
+        help.classList.toggle('open', v === 'ON' || v === 'BC');
+        gov.classList.toggle('open', v !== '' && v !== 'ON' && v !== 'BC');
       });
     })();
   </script>
