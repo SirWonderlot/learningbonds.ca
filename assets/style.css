@@ -616,3 +616,10 @@ main { display: block; }
   .alert-row .btn { width: 100%; text-align: center; }
   .ap-links .btn { flex: 1 1 100%; }
 }
+
+/* Page column, computer screens: 920px like grants.education (Todd, 2026-12-17: "fix the widths of the columns").
+   Everything that used the 760px column follows it; the logo and footer line up with it. Phones are unchanged. */
+:root { --prose: 920px; }
+.site-header .wrap, .site-footer .wrap { max-width: calc(var(--prose) + 2.5rem); }
+/* Page titles and sections share the same column (the grey panels keep their own, wider width) */
+.page-intro .wrap, .section > .wrap { max-width: calc(var(--prose) + 2.5rem); }
