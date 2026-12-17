@@ -354,8 +354,8 @@ main { display: block; }
 .prog-card h3 { margin-bottom: .4rem; }
 .prog-card p { margin-bottom: 1rem; }
 .prog-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
-.btn.btn-line { background: #fff; color: var(--link); box-shadow: inset 0 0 0 2px var(--link); }
-.btn.btn-line:hover { background: var(--note-bg); color: var(--link); }
+.btn.btn-line { background: #dbe7f6; color: #1a4d8f; box-shadow: none; }
+.btn.btn-line:hover { background: #c9dbf1; color: #0f3466; }
 @keyframes prog-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (max-width: 640px) { .prog-card .btn { display: block; width: 100%; text-align: center; } }
 .kid-head, .kid-row { display: grid; grid-template-columns: minmax(0, 1fr) 104px 96px; gap: .5rem; align-items: center; }
