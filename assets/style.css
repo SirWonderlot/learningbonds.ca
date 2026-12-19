@@ -42,7 +42,7 @@ body {
   color: var(--text);
   font-family: var(--font);
   font-size: 1.125rem;
-  line-height: 1.65;
+  line-height: 1.5;
 }
 
 img { max-width: 100%; height: auto; }
@@ -548,7 +548,7 @@ main { display: block; }
 .hero-text { width: 100%; max-width: var(--prose); /* same width as the column below (Todd, 2026-12-16) */ display: grid; gap: 10px; text-align: center; }
 .home-hero h1, .home-hero .lede { margin: 0; background: rgba(255,255,255,.94); border: 1px solid rgba(28,38,48,.18); text-wrap: balance; }
 .home-hero h1 { padding: 1.1rem 1.25rem; color: var(--accent); font-weight: 400; font-size: 2.35rem; line-height: 1.2; }
-.home-hero .lede { padding: 1rem 1.6rem 1.25rem; color: var(--link); font-size: 1.25rem; line-height: 1.6; max-width: none; }
+.home-hero .lede { padding: 1rem 1.6rem 1.25rem; color: var(--link); font-size: 1.25rem; line-height: 1.35; max-width: none; }
 .home-hero .lede .l { display: block; max-width: calc(600px - 3.2rem - 2px); margin-left: auto; margin-right: auto; } /* lines break where they did in the 600px box */
 .home-hero .lede .l + .l { margin-top: .3rem; }
 .home-hero .lede b { font-weight: 600; }
