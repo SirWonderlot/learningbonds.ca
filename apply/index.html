@@ -7,7 +7,7 @@
   <title>Start your application | LearningBonds.ca</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=2">
   <link rel="apple-touch-icon" href="/assets/favicon-256.png?v=2">
-  <link rel="stylesheet" href="/assets/style.css?v=23">
+  <link rel="stylesheet" href="/assets/style.css?v=27">
   <script>document.documentElement.classList.add('js')</script>
   <style>
     .text-in { font: inherit; font-size: 1.05rem; min-height: 46px; padding: .55rem .7rem; border: 1px solid #b8c3ce; border-radius: 8px; color: var(--ink); width: 100%; max-width: 360px; box-sizing: border-box; }
@@ -153,7 +153,7 @@
           </div>
 
           <div class="quiz-q" id="kids-q" hidden>
-            <p class="q">Tell us about each <strong>child</strong>.</p>
+            <p class="q">Provide information about each <strong>child</strong>.</p>
             <p class="hint">First name and year of birth only. Your child's age determines which grants they can receive.</p>
             <div class="child-head" aria-hidden="true"><span>First name</span><span>Year of birth</span></div>
             <div id="child-rows"></div>
@@ -169,16 +169,16 @@
           </div>
 
           <div class="quiz-q">
-            <p class="q" id="ccb-q">Are you the parent who receives the <strong>Canada Child Benefit</strong> for these children?</p>
-            <p class="hint">The Learning Bond application is made with the parent who receives the Canada Child Benefit.</p>
+            <p class="q" id="ccb-q">Are you the parent who receives the <strong>Canada Child Benefit</strong> for <span class="kid-n" data-one="this child" data-many="these children">these children</span>?</p>
             <div class="quiz-options" role="group" aria-labelledby="ccb-q">
               <button type="button" class="quiz-opt" aria-pressed="false">Yes</button>
               <button type="button" class="quiz-opt" aria-pressed="false">No</button>
+              <button type="button" class="quiz-opt" aria-pressed="false">Unsure</button>
             </div>
           </div>
 
           <div class="quiz-q">
-            <p class="q" id="resp-q">Do any of these children already have a <strong>Registered Education Savings Plan (RESP)</strong>?</p>
+            <p class="q" id="resp-q"><span class="kid-n" data-one="Does this child" data-many="Do any of these children">Do any of these children</span> already have a <strong>Registered Education Savings Plan (RESP)</strong>?</p>
             <p class="hint">Knowing whether your child already has an RESP helps us determine the appropriate next steps.</p>
             <div class="quiz-options" role="group" aria-labelledby="resp-q">
               <button type="button" class="quiz-opt" aria-pressed="false">Yes</button>
@@ -237,12 +237,12 @@
             <div class="next-in">
               <div class="next-body">
                 <h2 class="sec-title" id="next-title" tabindex="-1">Your next step: Application review call</h2>
-                <p class="why-lead">The purpose of this call is to:</p>
+                <p class="why-lead">During this call, we will:</p>
                 <ul class="why">
-                  <li>Go over the information you provided in this form</li>
-                  <li>Explain the program in more detail and answer your questions</li>
-                  <li>Assist you with the application process</li>
-                  <li>Review other government education savings programs, and assist you in applying for them if your child qualifies</li>
+                  <li>Review the information you provided in this form.</li>
+                  <li>Explain the program in greater detail and answer any questions you may have.</li>
+                  <li>Guide you through the application process.</li>
+                  <li>Review other government education savings programs to determine whether your child may qualify for additional funding and assist you with the application process where applicable.</li>
                 </ul>
                 <h2 class="sec-title">Schedule your Canada Education Savings Program (CESP) Review session</h2>
                 <p>A typical session takes approximately 20 minutes and is conducted over Zoom, allowing your CESP advisor to share their screen and guide you through the program.</p>
@@ -300,6 +300,8 @@
             <li><a href="/eligibility/">Check My Eligibility</a></li>
             <li><a href="/">Canada Learning Bond</a></li>
             <li><a href="/education-savings-grant/">Education Savings Grant</a></li>
+            <li class="soon"><!-- Learning Access Grant: no address yet; make it a link when it launches -->Learning Access Grant<br>(Coming soon)</li>
+            <li><a href="https://grants.education/" target="_blank" rel="noopener">Education Grants</a></li>
             <li><a href="/faq/">FAQ</a></li>
           </ul>
         </div>
@@ -340,6 +342,8 @@
             '<select class="select" aria-label="Child ' + i + ' year of birth">' + years + '</select></div>';
         }
         rows.innerHTML = html; kidsQ.hidden = !n;
+        // One child: "this child"; more than one: "these children".
+        document.querySelectorAll('.kid-n').forEach(function (el) { el.textContent = n === 1 ? el.dataset.one : el.dataset.many; });
         // The income ranges depend on the number of children.
         document.getElementById('income-box').hidden = !n;
         document.getElementById('income-opts').innerHTML = !n ? '' : CESP.bands(n).map(function (b) {

@@ -196,7 +196,7 @@ function render(){
   const m=prem(c,face), d=m*12/365, v=values(c,face,m), endAge=PAY?st.age+PAY:100;
   const r65=v.find(r=>r.age===65), total=PAY?m*12*PAY:r65.paid, prodName=st.prod==='Y23'?'Estate':'Wealth', payName={'110':'10-year payment','120':'20-year payment','100':'Payable to age 100'}[st.pay];
   $('tiles').innerHTML=
-   '<div class="tile"><div class="k">Projected cash value at 65</div><div class="v">'+money(r65.proj)+'</div><p>Based on the current dividend scale (6.40%)</p></div>'+
+   '<div class="tile"><div class="k">Projected value at 65</div><div class="v">'+money(r65.proj)+'</div><p>Based on the current dividend scale (6.40%)</p></div>'+
    '<div class="tile"><div class="k">Projected coverage at 65</div><div class="v">'+money(r65.db)+'</div><p>Initial coverage: '+money(face)+'</p></div>'+
    '<div class="tile"><div class="k">Daily contribution</div><div class="v">'+money2(d)+' <small>/ day</small></div><p>Guaranteed not to increase<br>'+(PAY?'Contributions stop after '+PAY+' years':'Contributions continue until age 100')+'</p></div>';
   const span=65-st.age, w=PAY?(PAY/span*100).toFixed(1)+'%':'100%';

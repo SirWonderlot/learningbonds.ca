@@ -8,12 +8,196 @@
   <meta name="description" content="Find out whether your child is eligible for the Canada Learning Bond, and how much your child could receive, including past years and education savings grants.">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=2">
   <link rel="apple-touch-icon" href="/assets/favicon-256.png?v=2">
-  <link rel="stylesheet" href="/assets/style.css?v=23">
+  <link rel="stylesheet" href="/assets/style.css?v=27">
   <script>document.documentElement.classList.add('js')</script>
+  <style>
+    .text-in { font: inherit; font-size: 1.05rem; min-height: 46px; padding: .55rem .7rem; border: 1px solid #b8c3ce; border-radius: 8px; color: var(--ink); width: 100%; max-width: 360px; box-sizing: border-box; }
+    .text-in:focus { outline: 3px solid var(--note-line); outline-offset: 1px; border-color: var(--link); }
+    .field + .field { margin-top: .9rem; }
+    .field label { margin-bottom: .4rem; }
+    .child-head, .child-row { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: .5rem; align-items: center; }
+    .child-head { margin: 0 0 .35rem; }
+    .child-head span { font-size: .9rem; color: var(--muted); }
+    .child-row + .child-row { margin-top: .5rem; }
+    .child-row .text-in, .child-row .select { max-width: none; }
+    .example { background: #f5f5f7; border-radius: 10px; padding: .85rem 1rem; margin: 0 0 .9rem; color: var(--ink); }
+    .example .ex-label { color: var(--accent); margin-bottom: .35rem; }
+    .ex-row { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; }
+    .ex-row + .ex-row { border-top: 1px solid #dfe3e8; }
+    .example p { margin: 0; }
+    .sec-title { font: inherit; font-weight: 600; letter-spacing: normal; color: var(--accent); margin: 0 0 .35rem; }
+    .lines p { margin: 0; }
+    .lines p + p { margin-top: .5rem; }
+    /* Opens under Continue, on the same page */
+    .next { display: grid; grid-template-rows: 0fr; visibility: hidden; scroll-margin-top: .5rem; color: var(--ink); }
+    .next.open { grid-template-rows: 1fr; visibility: visible; }
+    .next-in { overflow: hidden; min-height: 0; }
+    .next-body { margin-top: 1.4rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+    #next-title:focus { outline: none; }
+    .why-lead { margin: 0 0 .5rem; }
+    .why { margin: 0 0 1.5rem; }
+    .send-error { color: var(--accent); margin: .75rem 0 0; }
+    /* Required fields left empty: red border, like the GAP enrolment form */
+    .quiz-q.missing { background: var(--fail-bg); border: 1px solid #e39a91; border-radius: var(--radius); padding: 1.1rem .6rem; margin: .5rem -.6rem; }
+    .select.bad, .text-in.bad, .quiz-options.bad .quiz-opt { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .field-err { color: var(--accent); font-size: .95rem; margin: .35rem 0 0; }
+    .req-error { margin: 0 0 1rem; padding: .8rem 1rem; background: var(--fail-bg); border: 1px solid var(--fail-line); border-radius: var(--radius); color: var(--accent); }
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    /* Booking calendar (our own, in place of Calendly) */
+    .bk [hidden] { display: none !important; }
+    .bk { scroll-margin-top: .5rem; margin: 1.25rem 0 0; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .bk-main { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 1.5rem; padding: 1.2rem 1.3rem 1.3rem; }
+    .bk-month { display: flex; align-items: center; justify-content: space-between; margin: 0 0 .6rem; }
+    .bk-month h3 { margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+    .bk-nav { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--note-bg); color: var(--link); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .bk-nav:hover { background: #dce8f7; }
+    .bk-nav[disabled] { background: none; color: #b8c3ce; cursor: default; }
+    .bk-week, .bk-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; text-align: center; }
+    .bk-week span { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: .2rem 0; }
+    .bk-day { position: relative; justify-self: center; width: 100%; max-width: 48px; aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: inherit; font-size: 1rem; color: #9aa5b1; border: 0; background: none; padding: 0; }
+    button.bk-day { background: var(--note-bg); color: var(--link); font-weight: 700; cursor: pointer; }
+    button.bk-day:hover { background: #dce8f7; }
+    button.bk-day[aria-pressed="true"] { background: var(--link); color: #fff; }
+    .bk-day.today::after { content: ""; position: absolute; bottom: 6px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; }
+    .bk-tz { margin: 1rem 0 0; }
+    .bk-tz label { display: block; font-size: 1rem; color: var(--muted); margin: 0 0 .3rem; }
+    .bk-tz .select { max-width: 320px; }
+    .bk-times h3 { margin: .35rem 0 .15rem; font-size: 1.1rem; font-weight: 600; color: var(--ink); }
+    .bk-sub { margin: 0 0 .8rem; font-size: 1rem; color: var(--muted); }
+    .bk-list { display: grid; gap: .5rem; max-height: 392px; overflow-y: auto; padding: 2px; }
+    .bk-row { display: grid; grid-template-columns: 1fr; gap: .4rem; }
+    .bk-row.on { grid-template-columns: 1fr 1fr; }
+    .bk-time, .bk-go { font: inherit; font-size: 1.05rem; min-height: 48px; border-radius: 10px; cursor: pointer; }
+    .bk-time { border: 2px solid var(--link); background: #fff; color: var(--link); font-weight: 600; }
+    .bk-time:hover { background: var(--note-bg); }
+    .bk-row.on .bk-time { background: var(--muted); border-color: var(--muted); color: #fff; }
+    .bk-go { border: 0; background: #dbe7f6; color: #1a4d8f; font-weight: 400; }
+    .bk-go:hover { background: #c9dbf1; color: #0f3466; }
+    .bk-empty { margin: 0; color: var(--muted); font-size: 1rem; }
+    .bk-done { padding: 1.6rem 1.4rem 1.5rem; text-align: center; }
+    .bk-done:focus { outline: none; }
+    .bk-check { width: 56px; height: 56px; border-radius: 50%; background: var(--pass-bg); color: #1f7a45; display: flex; align-items: center; justify-content: center; margin: 0 auto .8rem; }
+    .bk-done h3 { margin: 0 0 .2rem; font-size: 1.3rem; color: var(--ink); }
+    .bk-done .bk-what { margin: 0 auto 1rem; color: var(--accent); }
+    .bk-facts { list-style: none; padding: .9rem 1rem; margin: 0 auto 1rem; max-width: 420px; background: var(--surface); border-radius: var(--radius); text-align: left; }
+    .bk-facts li { display: flex; gap: .7rem; align-items: center; padding: .25rem 0; color: var(--ink); }
+    .bk-facts svg { flex: none; color: var(--link); }
+    .bk-done p { max-width: 420px; margin: 0 auto .9rem; }
+    .bk-done .bk-sent { text-align: left; }
+    .bk-again { font: inherit; background: none; border: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: .3rem; }
+    @media (max-width: 700px) and (prefers-reduced-motion: no-preference) { .bk-acc { transition: grid-template-rows .45s ease, visibility .45s, margin-top .45s; } }
+    @media (max-width: 700px) {
+      .bk-main { grid-template-columns: 1fr; gap: 1.1rem; padding: 1rem .9rem 1.1rem; }
+      .bk-list { grid-template-columns: 1fr 1fr; max-height: none; overflow: visible; }
+      .bk-acc { display: grid; grid-template-rows: 0fr; visibility: hidden; margin-top: -1.1rem; }
+      .bk-acc.open { grid-template-rows: 1fr; visibility: visible; margin-top: 0; }
+      .bk-acc > .bk-times { overflow: hidden; min-height: 0; }
+      .bk-row.on { grid-column: 1 / -1; }
+    }
+    @media (prefers-reduced-motion: no-preference) { .next { transition: grid-template-rows .45s ease, visibility .45s; } }
+    /* Eligibility flow: Advantage Plus uses list and wide buttons, from the Advantage Plus page */
+    /* Advantage Plus landing page (mock-up, Todd's wording 2026-12-17). Grey and white alternate, starting grey. */
+    .ap-page .section.process > .wrap { text-align: center; }
+    .ap-first { margin-top: 12px; }
+    .ap-first h1 { color: var(--accent); font-weight: 400; margin: 0 0 .6rem; }
+    .ap-sub { font-size: 1.25rem; color: var(--link); margin: 0 auto 1.6rem; max-width: var(--prose); }
+    .ap-page h2 { margin: 0 0 1rem; }
+    .ap-text { max-width: var(--prose); margin: 0 auto; text-align: left; }
+    .ap-text p { margin: 0 0 .9rem; }
+    .ap-text p:last-child { margin-bottom: 0; }
+    .ap-page .facts { margin: 1.25rem auto 0; text-align: left; }
+    .ap-page .facts b { color: var(--link); font-weight: 600; }
+    .ap-list { max-width: var(--prose); margin: 1rem auto; padding-left: 1.3rem; text-align: left; }
+    .ap-list li { margin: .35rem 0; }
+    .ap-stages { list-style: none; padding: 0; margin: 1.5rem auto 0; max-width: var(--prose); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; text-align: left; }
+    .ap-stages li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem 1.1rem 1.3rem; }
+    .ap-stages h3 { display: flex; align-items: center; gap: .55rem; margin: 0 0 .6rem; font-size: 1.1rem; font-weight: 600; color: var(--accent); }
+    .ap-stages p { margin: 0; line-height: 1.45; }
+    .ap-ico { flex: none; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: #dbe7f6; color: #1a4d8f; display: inline-flex; align-items: center; justify-content: center; }
+    .ap-ico svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    /* The example: $1.50, $2 or $3 a day for a 4-year-old */
+    .ap-ex { max-width: var(--prose); margin: 2rem auto 0; text-align: left; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.4rem 1.2rem; background: #fff; }
+    .ap-ex h3 { margin: 0 0 .2rem; font-size: 1.1rem; font-weight: 600; color: var(--ink); }
+    .ap-ex .ap-ex-who { margin: 0 0 1rem; color: var(--muted); }
+    .ap-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 0 0 1.2rem; }
+    .ap-tile { background: #f4f4f4; border-radius: 10px; padding: .8rem .9rem; }
+    .ap-tile .k { font-size: .9rem; color: var(--muted); margin: 0 0 .2rem; }
+    .ap-tile .v { font-size: 1.6rem; font-weight: 600; color: var(--ink); line-height: 1.2; }
+    .ap-tile .s { font-size: .9rem; color: var(--muted); margin: .2rem 0 0; }
+    .ap-legend { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: 0 0 .4rem; font-size: .95rem; color: var(--text); }
+    .ap-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+    .ap-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .ap-legend i.line { height: 0; width: 18px; border-top: 2px dashed #6b7785; border-radius: 0; }
+    .ap-chart { position: relative; }
+    .ap-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .ap-chart text { font-family: inherit; }
+    .ap-tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.08); padding: .5rem .7rem; font-size: .9rem; color: var(--ink); white-space: nowrap; transform: translate(-50%, -100%); }
+    .ap-tip[hidden] { display: none; }
+    .ap-tip b { display: block; margin-bottom: .15rem; }
+    .ap-tip i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: .35rem; }
+    .ap-pick { display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; margin: 1rem 0 0; }
+    .ap-pick button { font: inherit; font-size: .95rem; padding: .45rem 1rem; border-radius: 999px; border: 1px solid #c9dbf1; background: #fff; color: #1a4d8f; cursor: pointer; }
+    .ap-pick button:hover { background: #f0f5fb; }
+    .ap-pick-hint { margin: 1rem 0 0; text-align: center; font-size: .95rem; color: var(--muted); }
+    .ap-pick-hint + .ap-pick { margin-top: .5rem; }
+    @media (max-width: 480px) { .ap-pick { flex-wrap: nowrap; gap: .35rem; } .ap-pick button { font-size: .85rem; padding: .4rem .6rem; white-space: nowrap; } }
+    .ap-pick button[aria-pressed="true"] { background: #dbe7f6; border-color: #dbe7f6; font-weight: 600; }
+    .ap-ex .ap-fine { margin: .8rem 0 0; font-size: .9rem; color: var(--muted); }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (max-width: 900px) { .ap-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .ap-first { margin-top: 0; } }
+    @media (max-width: 600px) {
+      .ap-page .btn-wide { min-width: 0; width: 100%; white-space: normal; text-align: center; }
+      .ap-stages, .ap-tiles { grid-template-columns: 1fr; }
+      .ap-ex { padding: 1.1rem 1rem 1rem; }
+    }
+    /* Learning Bond page: eligibility result and the application under it */
+    .el-wrap { max-width: var(--prose); margin: 0 auto; text-align: left; }
+    .ap-page #ans-el .quiz-box { margin: 1.25rem 0 0; }
+    .el-out { padding-top: 1.5rem; outline: none; }
+    .el-out .eyebrow { display: block; margin-bottom: .35rem; }
+    .el-out .kid-result + .kid-result { margin-top: 1.5rem; }
+    .el-out .kid-result h3 { margin: 0; font-size: 1.15rem; }
+    .el-out .kid-line { margin: .3rem 0 0; color: var(--ink); }
+    .el-out .el-note { margin: 1rem 0 0; color: var(--muted); font-size: .98rem; }
+    .el-apply-body { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+    .el-next { margin-top: 1.25rem; }
+    /* Phones: shorter labels so the buttons stay on one line, the same height as Check eligibility (Todd 2026-12-18) */
+    .lbl-short { display: none; }
+    @media (max-width: 640px) { .lbl-long { display: none; } .lbl-short { display: inline; } }
+    .el-resp-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .el-resp-row + .el-resp-row { margin-top: .6rem; }
+    .el-resp-name { color: var(--ink); }
+    .el-out .resp-has { margin: .4rem 0 .6rem; color: var(--ink); }
+    .el-end-body { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+    /* Learning Access Grant: its own section under a divider, buttons the full width like the others (Todd 2026-12-18) */
+    .el-lag { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+    #ap-q-box .el-lag { margin-bottom: .5rem; }
+    /* The flow's Continue button under the Learning Access Grant: a divider, so it does not read as part of that section */
+    #lag-ap + #ap-next-box { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+    .el-lag h3 { margin: 1rem 0 .4rem; font-size: 1.15rem; }
+    .el-lag .lag-body p { margin: 0 0 1rem; }
+    #lag-alert .alert-send { min-width: 0; flex: none; }
+    .el-end-body p { margin: 0 0 1rem; color: var(--ink); }
+    #el-cesg .quiz-q, #el-ap .quiz-q { margin-top: 1.5rem; }
+    .el-gov-body { padding-top: .5rem; }
+    .el-gov-body p { margin: 0 0 1rem; color: var(--ink); }
+    .kid-row { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: .5rem; align-items: center; }
+    .kid-row + .kid-row { margin-top: .5rem; }
+    .kid-row .text-in, .kid-row .select { max-width: none; }
+    .el-sub { margin: 1rem 0 .5rem; font-size: .9rem; color: var(--muted); }
+    .el-none { margin-top: .75rem; }
+    #ap-kids .example { margin-top: 1rem; }
+    #ap-q-box .ap-fine { margin: .75rem 0 1rem; }
+    .ap-uses-title { margin: 1.25rem 0 0; font-weight: 600; color: var(--ink); }
+    #ap-q-box .ap-stages { margin: .75rem 0 0; max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    #ap-q-box .ap-stages li { padding: 1rem 1rem 1.1rem; }
+    #ap-q-box .ap-stages h3 { font-size: 1.02rem; }
+    @media (max-width: 640px) { #ap-q-box .ap-stages { grid-template-columns: 1fr; } }
+  </style>
 </head>
-<body>
+<body class="ap-page">
   <a class="skip-link" href="#main">Skip to main content</a>
-
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="/">
@@ -41,129 +225,278 @@
       </div>
     </div>
 
-    <section class="section">
+    <section class="section" id="apply">
       <div class="wrap">
+        <div class="el-wrap" id="ans-el" data-mode="clb">
+  <form class="quiz-box" id="form1" novalidate>
+            <div id="el-part1">
+              <!-- Eligibility questions (wording from the learningbonds.ca eligibility check). The income limit depends on the
+                   number of children under 18. -->
+              <div class="quiz-q">
+                <label for="el-minors">How many <strong>children under 18</strong> do you have?</label>
+                <p class="hint">The income limit for the Canada Learning Bond depends on the number of children in your family.</p>
+                <select class="select" id="el-minors">
+                  <option value="">Select a number…</option><option value="0">None</option>
+                  <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+                </select>
+              </div>
+              <div class="quiz-q" id="el-adults-q">
+                <p class="q" id="el-adults-label">Do you have any <strong>children aged 18, 19 or 20</strong>?</p>
+                <p class="hint">Young adults aged 18 to 20 can apply for the Canada Learning Bond themselves until their 21st birthday.</p>
+                <div class="quiz-options" id="el-adults-yn" role="group" aria-labelledby="el-adults-label">
+                  <button type="button" class="quiz-opt" data-value="yes" aria-pressed="false">Yes</button>
+                  <button type="button" class="quiz-opt" data-value="no" aria-pressed="false">No</button>
+                </div>
+                <div class="sub-q" id="el-adults-count" hidden>
+                  <label for="el-adults">How many?</label>
+                  <select class="select" id="el-adults"><option value="">Select a number…</option><option>1</option><option>2</option><option>3</option></select>
+                </div>
+                <p class="hint el-none" id="el-none" hidden>The Canada Learning Bond is available to eligible children and young adults under the age of 21.</p>
+              </div>
+              <div class="quiz-q" id="el-kids-q" hidden>
+                <p class="q">Provide information about each <strong>child</strong>.</p>
+                <p class="hint">First name only. Your child's age determines the amount of their first deposit.</p>
+                <div class="child-head" aria-hidden="true"><span>First name</span><span>Age</span></div>
+                <div id="el-rows"></div>
+              </div>
+              <div class="quiz-q" id="el-income-q" hidden>
+                <p class="q" id="el-income-label">What is your <strong>family net income</strong>?</p>
+                <div class="hint lines">
+                  <p>Eligibility for the Canada Learning Bond depends on your family's net income.</p>
+                  <p>You can find your net income on line 23600 of your tax return. If you have a spouse or common-law partner, their net income must also be included.</p>
+                </div>
+                <div class="quiz-options stack" id="el-income" role="group" aria-labelledby="el-income-label"></div>
+              </div>
+              <div id="el-past"></div>
+              <!-- RESP for each child (Todd 2026-12-18): a child with an RESP has most likely been paid already, so it is not covered on the call. -->
+              <div class="quiz-q" id="el-resp-q" hidden>
+                <p class="q" id="el-resp-label"><span id="el-resp-who">Does your child</span> currently have a <strong>Registered Education Savings Plan (RESP)</strong>?</p>
+                <div id="el-resp-rows"></div>
+              </div>
+              <!-- Province last, just before the button (Todd 2026-12-18): it decides what comes after the results. -->
+              <div class="quiz-q">
+                <label for="province">Which <strong>province or territory</strong> do you live in?</label>
+                <p class="hint">Some programs are specific to the province of residence.</p>
+                <select class="select" id="province">
+                  <option value="">Select your province or territory…</option>
+                  <option>Alberta</option><option>British Columbia</option><option>Manitoba</option>
+                  <option>New Brunswick</option><option>Newfoundland and Labrador</option><option>Nova Scotia</option>
+                  <option>Ontario</option><option>Prince Edward Island</option><option>Quebec</option>
+                  <option>Saskatchewan</option><option>Northwest Territories</option><option>Nunavut</option><option>Yukon</option>
+                </select>
+              </div>
+            </div>
+            <!-- What the application sends (filled in by the eligibility check; the /apply/ form script reads these) -->
+            <div id="el-mirror" hidden>
+              <select id="kids"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
+              <div id="kids-q"></div><div id="child-rows"></div><div id="income-box"></div><div id="income-opts"></div>
+            </div>
+            <div class="quiz-actions">
+              <p class="req-error" id="el-err" role="alert" hidden>Please answer all qualifying questions before proceeding.</p>
+              <button class="btn btn-wide" type="button" id="el-check">Check eligibility <span aria-hidden="true">&rarr;</span></button>
+            </div>
+            <div class="next" id="el-result"><div class="next-in"><div class="el-out" id="el-out" tabindex="-1"></div></div></div>
+            <!-- Order (Todd 2026-12-18): results -> province -> Ontario/B.C.: Advantage Plus -> Canada Education Savings Grant ->
+                 the application and the calendar when there is anything to cover (eligible for the Bond, interested in
+                 Advantage Plus, or a child who can receive the grant). Other provinces: the Government of Canada page. -->
+            <!-- Learning Access Grant for families who do not see Advantage Plus (other provinces, or children aged 19 and 20 only):
+                 the same section, moved here by the script, right after the results and before "See how to apply" or the
+                 thank-you, so it is seen before anyone leaves the page (Todd 2026-12-18). -->
+            <div class="next" id="el-lag-end"><div class="next-in"><div id="lag-end"></div></div></div>
+            <div class="next" id="el-apply"><div class="next-in"><div class="el-apply-body">
+              <div class="next" id="el-gov"><div class="next-in"><div class="el-gov-body">
+                <p>You can apply through a participating RESP provider of your choice. Visit the Government of Canada website to learn more about the application process.</p>
+                <a class="btn btn-wide" href="https://www.canada.ca/en/services/benefits/education/education-savings/opening-plan.html" target="_blank" rel="noopener">See how to apply</a>
+              </div></div></div>
+              <div class="next" id="el-ours"><div class="next-in">
+                <div class="el-next" id="to-ap-box"><button class="btn btn-wide" type="button" id="to-ap"><span class="lbl-long">Continue to the Advantage Plus Program</span><span class="lbl-short">Continue to Advantage Plus</span> <span aria-hidden="true">&rarr;</span></button></div>
+                <div class="next" id="el-ap"><div class="next-in">
+              <!-- Advantage Plus (Todd 2026-12-18): each child aged 18 or under from the eligibility check, with the smallest
+                   10-year iA PAR Wealth policy ($25,000), girl figures for every child. Wording from the Advantage Plus page
+                   Todd's wording 2026-12-18; the question is new (Todd to approve); question sits just above Yes/No (Todd). -->
+              <div class="quiz-q" id="ap-q-box" hidden>
+                <h2 class="sec-title">Advantage Plus Program</h2>
+                <div class="hint lines">
+                  <p>The Advantage Plus Program gives parents and grandparents a meaningful and affordable way to invest in a child’s future by establishing a lasting financial asset that can provide both financial value and protection throughout their lifetime.</p>
+                  <p>By starting early and contributing for just 10 years, families can help build a financial foundation for their child that has the potential to grow through annual dividends, long after the scheduled contributions have ended. As the child grows, so does the potential value of this asset, providing greater financial flexibility and opportunities at different stages of their life.</p>
+                </div>
+                <p class="ap-uses-title">Supporting your child through every stage of life</p>
+                <ul class="ap-stages">
+                  <li><h3><span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span>Education</h3><p>Help cover the cost of post-secondary education and reduce reliance on student loans.</p></li>
+                  <li><h3><span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Home ownership</h3><p>Help your child with the purchase of their first home.</p></li>
+                  <li><h3><span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg></span>Business ownership</h3><p>Provide access to capital to help start or grow a business.</p></li>
+                  <li><h3><span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>Financial stability</h3><p>Provide an additional financial resource to help manage unexpected expenses or changes in personal circumstances.</p></li>
+                  <li><h3><span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v8"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/></svg></span>Retirement</h3><p>Help supplement retirement savings through decades of potential accumulated growth.</p></li>
+                  <li><h3><span class="ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Family and legacy</h3><p>Provide long-term financial protection for your child and, eventually, their own family.</p></li>
+                </ul>
+                <div id="ap-kids"></div>
+                <p class="hint ap-fine">Projected values are based on the current dividend scale and are not guaranteed.</p>
+                <p class="q" id="ap-q">Are you interested in learning more about this program for <span id="ap-who">your child</span>?</p>
+                <div class="quiz-options" role="group" aria-labelledby="ap-q">
+                  <button type="button" class="quiz-opt" aria-pressed="false">Yes</button>
+                  <button type="button" class="quiz-opt" aria-pressed="false">No</button>
+                </div>
+                <div id="lag-ap">
+                <div class="el-lag" id="lag-q">
+                  <h2 class="sec-title">Additional programs</h2>
+                  <div class="lag-body">
+                    <h3>Learning Access Grant</h3>
+                    <p>For students in grades 4 to 12. Up to <b>$1,200 a year</b> toward approved tutoring.<br>This new grant is being launched in early 2027.</p>
+                    <button type="button" class="btn btn-wide alert-toggle" aria-expanded="false" aria-controls="lag-alert">Alert me when available</button>
+                    <div class="alert-form" id="lag-alert" data-from="email" hidden>
+                      <label for="lag-email">Email address:</label>
+                      <div class="alert-row"><input id="lag-email" type="email" autocomplete="email"><button type="button" class="btn btn-wide alert-send">Submit</button></div>
+                      <p class="alert-msg" role="status" aria-live="polite"></p>
+                    </div>
+                  </div>
+                </div>
+                </div>
+                <div class="el-next" id="ap-next-box" hidden><button class="btn btn-wide" type="button" id="ap-next"><span class="lbl-long">Continue to the Canada Education Savings Grant</span><span class="lbl-short">Continue to CESG</span> <span aria-hidden="true">&rarr;</span></button></div>
+              </div>
+                </div></div>
+                <div class="next" id="el-cesg"><div class="next-in">
+              <div class="quiz-q" id="cesg-step">
+                <h2 class="sec-title">Canada Education Savings Grant</h2>
+                <div class="hint lines">
+                  <p>The Canada Education Savings Grant is the matching component of the government's education savings program.</p>
+                  <p>Your child can receive up to $7,200 in grant deposits.</p>
+                </div>
+                <div class="example">
+                  <p class="ex-label">For example:</p>
+                  <div class="ex-row"><span>You contribute</span><span>$500 a year</span></div>
+                  <div class="ex-row"><span>Grant deposit</span><span>$100 to $200 a year</span></div>
+                  <div class="ex-row"><span>Total grant funding</span><span>Up to $7,200</span></div>
+                </div>
+                <div class="example" id="cesg-kids"></div>
+                <p class="hint" id="cesg-late" hidden>For children aged 16 and 17, the grant is only paid if saving in an RESP started before the end of the year they turned 15.</p>
+              </div>
+                </div></div>
+                <div class="next" id="el-app"><div class="next-in">
 
-        <form class="quiz-box" id="quiz" novalidate>
-          <div class="quiz-q">
-            <label for="province">Which <strong>province or territory</strong> do you live in?</label>
-            <p class="hint">Residents of some provinces are entitled to provincial government entitlements to help fund their child's future post-secondary education.</p>
-            <select class="select" id="province" required>
-              <option value="">Select your province or territory…</option>
-              <option value="AB">Alberta</option>
-              <option value="BC">British Columbia</option>
-              <option value="MB">Manitoba</option>
-              <option value="NB">New Brunswick</option>
-              <option value="NL">Newfoundland and Labrador</option>
-              <option value="NS">Nova Scotia</option>
-              <option value="ON">Ontario</option>
-              <option value="PE">Prince Edward Island</option>
-              <option value="QC">Quebec</option>
-              <option value="SK">Saskatchewan</option>
-              <option value="NT">Northwest Territories</option>
-              <option value="NU">Nunavut</option>
-              <option value="YT">Yukon</option>
-            </select>
-          </div>
-          <div class="quiz-q">
-            <label for="kids">How many <strong>children under 18</strong> do you have?</label>
-            <p class="hint">The income limit for the Canada Learning Bond depends on the number of children in your family.</p>
-            <select class="select" id="kids" required>
-              <option value="">Select a number…</option>
-            </select>
-          </div>
-          <div class="quiz-q" id="adults-q">
-            <p class="q" id="adults-label">Do you have any <strong>children aged 18, 19 or 20</strong>?</p>
-            <p class="hint">Young adults aged 18 to 20 can apply for the Canada Learning Bond themselves until their 21st birthday.</p>
-            <div class="quiz-options" role="group" aria-labelledby="adults-label">
-              <button type="button" class="quiz-opt" data-value="yes" aria-pressed="false">Yes</button>
-              <button type="button" class="quiz-opt" data-value="no" aria-pressed="false">No</button>
-            </div>
-            <div class="sub-q" id="adults-count" hidden>
-              <label for="adults">How many?</label>
-              <select class="select" id="adults"></select>
-            </div>
-            <p class="hint none-note" id="none-note" hidden>The Canada Learning Bond is available to eligible children and young adults under the age of 21.</p>
-          </div>
-          <div class="quiz-q" id="kids-q" hidden>
-            <p class="q">Tell us about each <strong>child</strong>.</p>
-            <p class="hint">First name only. For illustration purposes only. Your child's name is not saved or shared.</p>
-            <p class="hint">The amount your child may qualify for depends on their age. Gender is requested only to help us provide relevant examples of other benefit programs at the end.</p>
-            <div class="kid-head" aria-hidden="true"><span>First name</span><span>Age</span><span>Gender</span></div>
-            <div id="kid-rows"></div>
-          </div>
-          <div class="quiz-q" data-key="income" hidden>
-            <p class="q" id="income-q">What is your <strong>family net income</strong>?</p>
-            <p class="hint">Eligibility for the Canada Learning Bond depends on your family's net income.</p>
-            <p class="hint">You can find your net income on line 23600 of your tax return. If you have a spouse or common-law partner, their net income must also be included.</p>
-            <div class="quiz-options stack" role="group" aria-labelledby="income-q">
-              <button type="button" class="quiz-opt" data-value="yes" aria-pressed="false" id="income-below"></button>
-              <button type="button" class="quiz-opt" data-value="no" aria-pressed="false" id="income-above"></button>
-            </div>
-          </div>
-          <div id="past-qs"></div>
-          <div class="quiz-q" id="resp-q-box" hidden>
-            <p class="q" id="resp-q">Does your child currently have a <strong>Registered Education Savings Plan (RESP)</strong>?</p>
-            <p class="hint">Knowing whether your child already has an RESP helps us determine the appropriate next steps.</p>
-            <div id="resp-rows"></div>
-          </div>
-          <div class="quiz-actions">
-            <p class="form-warn" id="form-warn" role="alert" hidden>Please answer all qualifying questions before proceeding.</p>
-            <button class="btn btn-wide" type="submit" id="see">View my unclaimed amounts <span aria-hidden="true">&rarr;</span></button>
-          </div>
-        </form>
+              <div class="quiz-q">
+                <p class="q" id="ccb-q">Are you the parent who receives the <strong>Canada Child Benefit</strong> for <span class="kid-n" data-one="this child" data-many="these children">these children</span>?</p>
+                <div class="quiz-options" role="group" aria-labelledby="ccb-q">
+                  <button type="button" class="quiz-opt" aria-pressed="false">Yes</button>
+                  <button type="button" class="quiz-opt" aria-pressed="false">No</button>
+                  <button type="button" class="quiz-opt" aria-pressed="false">Unsure</button>
+                </div>
+              </div>
 
-        <div class="result" id="result" hidden tabindex="-1">
-          <span class="eyebrow">Your results</span>
-          <div id="result-panel"></div>
-          <div id="kid-results"></div>
-          <div id="growth"></div>
-          <div id="resp-section"></div>
-          <div id="result-notes"></div>
-          <div class="programs" id="programs">
-            <h2 class="programs-title">Additional programs</h2>
-            <p class="programs-intro" id="programs-intro" hidden></p>
-            <div class="prog-card">
-              <h3>Learning Access Grant</h3>
-              <p>For students in grades 4 to 12. Up to <b>$1,200 a year</b> toward approved tutoring.<br>This new grant is being launched in early 2027.</p>
-              <button type="button" class="btn alert-toggle" aria-expanded="false" aria-controls="lag-alert">Alert me when available</button>
-              <form class="alert-form" id="lag-alert" hidden novalidate>
-                <label for="lag-email">Email address:</label>
-                <div class="alert-row"><input id="lag-email" type="email" name="email" autocomplete="email" required><button type="submit" class="btn">Submit</button></div>
-                <p class="alert-msg" role="status" aria-live="polite"></p>
-              </form>
-            </div>
-            <div class="prog-card" id="ap-card">
-              <h3>Advantage Plus</h3>
-              <p>The Advantage Plus Program is designed to help parents build long-term wealth for their children through a structured financial plan that combines guaranteed values, tax-advantaged growth and lifelong financial protection.</p>
-              <p>With contribution periods of just 10 or 20 years, you can establish a valuable financial asset early in your child's life that can help support them through life's major milestones, including:</p>
-              <ul class="ap-list">
-                <li>Pursuing post-secondary education</li>
-                <li>Purchasing their first home</li>
-                <li>Starting a business</li>
-                <li>Managing unexpected financial expenses</li>
-                <li>Building additional wealth for retirement</li>
-                <li>Providing financial security for their own family</li>
-              </ul>
-              <p>Unlike programs designed for a specific stage of life, the Advantage Plus Program is designed to provide financial value and protection throughout your child's lifetime.</p>
-              <div class="ap-links" id="ap-links"></div>
-            </div>
-          </div>
-          <div class="next-box" id="next-gov" hidden>
-            <h3>How to apply for the Canada Learning Bond and the Canada Education Savings Grant</h3>
-            <!-- Ontario and British Columbia: our own application form. Every other province: the Government of Canada page. -->
-            <div id="apply-us" hidden>
-              <p>We can help you open an RESP and apply for both programs. There is no cost to apply.</p>
-              <a class="btn" href="/apply/">Start your application</a>
-            </div>
-            <div id="apply-gov">
-              <p>You can apply through a participating RESP provider of your choice. Visit the Government of Canada website to learn more about the application process.</p>
-              <a class="btn" href="https://www.canada.ca/en/services/benefits/education/education-savings/opening-plan.html" target="_blank" rel="noopener">See how to apply</a>
-            </div>
-          </div>
-          <button class="restart" type="button" id="restart">Start again</button>
+              <div class="quiz-q">
+                <p class="q" id="resp-q"><span class="kid-n" data-one="Does this child" data-many="Do any of these children">Do any of these children</span> already have a <strong>Registered Education Savings Plan (RESP)</strong>?</p>
+                <p class="hint">Knowing whether your child already has an RESP helps us determine the appropriate next steps.</p>
+                <div class="quiz-options" role="group" aria-labelledby="resp-q">
+                  <button type="button" class="quiz-opt" aria-pressed="false">Yes</button>
+                  <button type="button" class="quiz-opt" aria-pressed="false">No</button>
+                </div>
+              </div>
+
+              <div class="quiz-q">
+                <p class="q" id="cesg-q">Would you also like to apply for the <strong>Canada Education Savings Grant</strong>?</p>
+                <div class="hint lines">
+                  <p>This application is for the Canada Learning Bond, which requires no deposits on your part.</p>
+                  <p>The Canada Education Savings Grant is the matching component of the government's education savings program.</p>
+                  <p>Your child can receive up to $7,200 in grant deposits.</p>
+                </div>
+                <div class="example">
+                  <p class="ex-label">For example:</p>
+                  <div class="ex-row"><span>You contribute</span><span>$500 a year</span></div>
+                  <div class="ex-row"><span>Grant deposit</span><span>$100 to $200 a year</span></div>
+                  <div class="ex-row"><span>Total grant funding</span><span>Up to $7,200</span></div>
+                </div>
+                <div class="quiz-options" role="group" aria-labelledby="cesg-q">
+                  <button type="button" class="quiz-opt" aria-pressed="false">Yes</button>
+                  <button type="button" class="quiz-opt" aria-pressed="false">No</button>
+                </div>
+              </div>
+
+              <div class="quiz-q">
+                <h2 class="sec-title">Your information</h2>
+                <div class="field">
+                  <label for="first-name">First name</label>
+                  <input class="text-in" type="text" id="first-name" name="firstName" autocomplete="given-name">
+                </div>
+                <div class="field">
+                  <label for="last-name">Last name</label>
+                  <input class="text-in" type="text" id="last-name" name="lastName" autocomplete="family-name">
+                </div>
+                <div class="field">
+                  <label for="email">Email address</label>
+                  <input class="text-in" type="email" id="email" name="email" autocomplete="email">
+                  <p class="field-err" id="email-err" hidden>Please enter a valid email address.</p>
+                </div>
+                <div class="field">
+                  <label for="phone">Phone number</label>
+                  <input class="text-in" type="tel" id="phone" name="phone" autocomplete="tel">
+                  <p class="field-err" id="phone-err" hidden>Please enter a 10-digit phone number.</p>
+                </div>
+              </div>
+
+              <div class="quiz-actions">
+                <p class="req-error" id="req-error" role="alert" hidden>Please complete all of the required fields before continuing.</p>
+                <button class="btn btn-wide" type="submit" id="continue">Continue <span aria-hidden="true">&rarr;</span></button>
+                <p class="send-error" id="send-error" role="alert" hidden>Your answers could not be sent. Please check your connection and try again.</p>
+              </div>
+              <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+              <div class="next" id="next">
+                <div class="next-in">
+                  <div class="next-body">
+                    <h2 class="sec-title" id="next-title" tabindex="-1">Your next step: Application review call</h2>
+                    <p class="why-lead">During this call, we will:</p>
+                    <ul class="why">
+                      <li>Review the information you provided in this form.</li>
+                      <li>Explain the program in greater detail and answer any questions you may have.</li>
+                      <li>Guide you through the application process.</li>
+                      <li>Review other government education savings programs to determine whether your child may qualify for additional funding and assist you with the application process where applicable.</li>
+                    </ul>
+                    <h2 class="sec-title">Schedule your Canada Education Savings Program (CESP) Review session</h2>
+                    <p>A typical session takes approximately 20 minutes and is conducted over Zoom, allowing your CESP advisor to share their screen and guide you through the program.</p>
+                    <p>From the calendar below, please choose a <strong>day</strong> and <strong>time</strong> that works best for you.</p>
+                    <div class="bk" id="bk">
+                      <div class="bk-main" id="bk-main">
+                        <div class="bk-cal">
+                          <div class="bk-month">
+                            <button type="button" class="bk-nav" id="bk-prev" aria-label="Previous month">&lsaquo;</button>
+                            <h3 id="bk-mtitle" aria-live="polite"></h3>
+                            <button type="button" class="bk-nav" id="bk-next" aria-label="Next month">&rsaquo;</button>
+                          </div>
+                          <div class="bk-week" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+                          <div class="bk-days" id="bk-days"></div>
+                          <div class="bk-tz">
+                            <label for="bk-tz">Times are shown in:</label>
+                            <select class="select" id="bk-tz"></select>
+                          </div>
+                        </div>
+                        <div class="bk-acc" id="bk-acc"><div class="bk-times" id="bk-times" aria-live="polite"></div></div>
+                      </div>
+                      <div class="bk-done" id="bk-done" tabindex="-1" hidden>
+                        <div class="bk-check"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+                        <h3>Your session is booked</h3>
+                        <p class="bk-what">Canada Education Savings Program (CESP) Review session</p>
+                        <ul class="bk-facts">
+                          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="bk-d-date"></span></li>
+                          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="bk-d-time"></span></li>
+                          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg><span>Zoom, with your CESP advisor</span></li>
+                        </ul>
+                        <p class="bk-sent">We have sent the details, the Zoom link and a calendar invite to <strong id="bk-d-email"></strong>.</p>
+                        <p><a class="bk-again" id="bk-page" href="#">View or change your session</a></p>
+                      </div>
+                    </div>
+                    <p class="bk-empty" id="bk-error" role="alert" hidden></p>
+                  </div>
+                </div>
+              </div>
+
+                </div></div>
+              </div></div>
+            </div></div></div>
+            <!-- Nothing to cover: back to the home page (Todd 2026-12-18). Wording is new (Todd to approve). -->
+            <div class="next" id="el-end"><div class="next-in"><div class="el-end-body">
+              <p>Thank you for checking your eligibility.</p>
+              <a class="btn btn-wide" href="/">Return to the home page</a>
+            </div></div></div>
+          </form>
         </div>
-
       </div>
     </section>
   </main>
@@ -181,6 +514,8 @@
             <li><a href="/eligibility/">Check My Eligibility</a></li>
             <li><a href="/">Canada Learning Bond</a></li>
             <li><a href="/education-savings-grant/">Education Savings Grant</a></li>
+            <li class="soon"><!-- Learning Access Grant: no address yet; make it a link when it launches -->Learning Access Grant<br>(Coming soon)</li>
+            <li><a href="https://grants.education/" target="_blank" rel="noopener">Education Grants</a></li>
             <li><a href="/faq/">FAQ</a></li>
           </ul>
         </div>
@@ -198,7 +533,6 @@
       </div>
     </div>
   </footer>
-
   <script>
     (function () {
       var b = document.querySelector('.nav-toggle'), n = document.getElementById('site-nav');
@@ -209,7 +543,495 @@
       });
     })();
   </script>
-  <script src="/assets/eligibility.js?v=23"></script>
-  <script src="/assets/alert.js?v=1"></script>
+  <script src="/assets/cesp-figures.js?v=1"></script>
+  <script>
+    (function () {
+      var rows = document.getElementById('child-rows'), kidsQ = document.getElementById('kids-q');
+      var y = new Date().getFullYear(), years = '<option value="">Year</option>';
+      for (var k = y; k >= y - 20; k--) years += '<option>' + k + '</option>';
+      function draw(n) {
+        var html = '';
+        for (var i = 1; i <= n; i++) {
+          html += '<div class="child-row"><input class="text-in" type="text" aria-label="Child ' + i + ' first name" autocomplete="off">' +
+            '<select class="select" aria-label="Child ' + i + ' year of birth">' + years + '</select></div>';
+        }
+        rows.innerHTML = html; kidsQ.hidden = !n;
+        // One child: "this child"; more than one: "these children".
+        document.querySelectorAll('.kid-n').forEach(function (el) { el.textContent = n === 1 ? el.dataset.one : el.dataset.many; });
+        // The income ranges depend on the number of children.
+        document.getElementById('income-box').hidden = !n;
+        document.getElementById('income-opts').innerHTML = !n ? '' : CESP.bands(n).map(function (b) {
+          return '<button type="button" class="quiz-opt" data-band="' + b.key + '" aria-pressed="false">' + CESP.bandLabel(b) + '</button>'; }).join('');
+      }
+      document.getElementById('kids').addEventListener('change', function () { draw(+this.value || 0); });
+      document.querySelectorAll('.quiz-options').forEach(function (g) {
+        g.addEventListener('click', function (e) {
+          var b = e.target.closest('.quiz-opt'); if (!b) return;
+          g.querySelectorAll('.quiz-opt').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        });
+      });
+      if (/demo/.test(location.search)) {
+        document.getElementById('kids').value = '2'; draw(2);
+      }
+      var form = document.getElementById('form1'), next = document.getElementById('next');
+      var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Continue opens the next step under the questions; the answers stay where they are.
+      function openNext(instant) {
+        if (instant) next.style.transition = 'none';
+        next.classList.add('open');
+        document.getElementById('next-title').focus({ preventScroll: true });
+        setTimeout(function () { next.scrollIntoView({ block: 'start', behavior: instant || still ? 'auto' : 'smooth' }); }, instant || still ? 0 : 450);
+      }
+      // Continue sends the answers to the dashboard (once), then opens the next step.
+      // The dashboard server. ?api=local on Todd's local preview sends to a local test server instead.
+      var BASE = location.hostname === '127.0.0.1' && /api=local/.test(location.search) ? 'http://127.0.0.1:8798' : 'https://sessions.grants.education';
+      var API = BASE + '/cesp-application', sent = false;
+      var btn = document.getElementById('continue'), err = document.getElementById('send-error');
+      function val(id) { return document.getElementById(id).value.trim(); }
+      function picked(q) { var b = document.querySelector('[aria-labelledby="' + q + '"] .quiz-opt[aria-pressed="true"]'); return b ? b.textContent.trim() : ''; }
+      function answers() {
+        var inc = document.querySelector('#income-opts .quiz-opt[aria-pressed="true"]');
+        return {
+          province: val('province'),
+          children: [].map.call(document.querySelectorAll('.child-row'), function (r) { return { name: r.querySelector('input').value.trim(), year: r.querySelector('select').value, resp: r.getAttribute('data-resp') || '' }; }),
+          incomeBand: inc ? inc.getAttribute('data-band') : '', incomeLabel: inc ? inc.textContent.trim() : '',
+          ccb: picked('ccb-q'), hasResp: picked('resp-q'), wantsCesg: picked('cesg-q'),
+          firstName: val('first-name'), lastName: val('last-name'), email: val('email'), phone: val('phone'),
+          website: val('website'), apDiscuss: picked('ap-q')
+        };
+      }
+      // Every question is required. Empty ones turn red (and turn back as soon as they are filled in).
+      var reqErr = document.getElementById('req-error');
+      function mark(el, bad) { el.classList.toggle('bad', bad); return bad; }
+      function emailOk(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+      function phoneOk(v) { var d = v.replace(/\D/g, ''); return d.length === 10 || (d.length === 11 && d[0] === '1'); }
+      function check(show) {
+        var bad = [];
+        function need(el, isBad) { if (show || el.classList.contains('bad')) mark(el, isBad); if (isBad) bad.push(el); }
+        need(document.getElementById('province'), !val('province'));
+        need(document.getElementById('kids'), !val('kids'));
+        document.querySelectorAll('.child-row').forEach(function (r) {
+          need(r.querySelector('input'), !r.querySelector('input').value.trim());
+          need(r.querySelector('select'), !r.querySelector('select').value);
+        });
+        if (val('kids')) need(document.getElementById('income-opts'), !document.querySelector('#income-opts .quiz-opt[aria-pressed="true"]'));
+        ['ccb-q', 'resp-q', 'cesg-q', 'ap-q'].forEach(function (q) { var el = document.querySelector('[aria-labelledby="' + q + '"]'); if (el && !el.closest('.quiz-q').hidden) need(el, !picked(q)); });
+        need(document.getElementById('first-name'), !val('first-name'));
+        need(document.getElementById('last-name'), !val('last-name'));
+        var em = val('email'), ph = val('phone');
+        need(document.getElementById('email'), !emailOk(em));
+        need(document.getElementById('phone'), !phoneOk(ph));
+        if (show || document.getElementById('email').classList.contains('bad')) document.getElementById('email-err').hidden = !em || emailOk(em);
+        if (show || document.getElementById('phone').classList.contains('bad')) document.getElementById('phone-err').hidden = !ph || phoneOk(ph);
+        form.querySelectorAll('.quiz-q').forEach(function (q) { q.classList.toggle('missing', !!q.querySelector('.bad')); });
+        if (!bad.length) reqErr.hidden = true; else if (show) reqErr.hidden = false;
+        return bad;
+      }
+      // Once marked, a field clears as soon as it is answered.
+      form.addEventListener('input', function () { if (!reqErr.hidden || form.querySelector('.bad')) check(false); });
+      form.addEventListener('change', function () { if (!reqErr.hidden || form.querySelector('.bad')) check(false); });
+      form.addEventListener('click', function (e) { if (e.target.closest('.quiz-opt')) setTimeout(function () { if (form.querySelector('.bad')) check(false); }, 0); });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (sent) { openNext(false); return; }
+        var missing = check(true);
+        if (missing.length) {
+          var first = missing[0].closest('.quiz-q') || missing[0];
+          first.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+          return;
+        }
+        btn.disabled = true; err.hidden = true;
+        fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(answers()) })
+          .then(function (r) { return r.ok ? r.json() : { success: false }; })
+          .then(function (d) { if (!d.success) throw new Error('not sent'); sent = true; window.CESPBooking.start(BASE, d.id, d.bookToken, val('province'), val('email')); openNext(false); })
+          .catch(function () { err.hidden = false; })
+          .then(function () { btn.disabled = false; });
+      });
+      if (/step=book/.test(location.search)) openNext(true);
+    })();
+  </script>
+  <script>
+    // The booking calendar: open times from the dashboard server (its Availability tab), shown in the
+    // client's province time. Confirm books the time and shows the session; the server sends the emails.
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      var fmts = {};
+      function parts(tz, ms) { var f = fmts[tz] || (fmts[tz] = new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })); var o = {}; f.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; }); return o; }
+      function key(y, mo, d) { return y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+      function clock(m) { var h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' a.m.' : ' p.m.'); }
+      function dayName(k) { var p = k.split('-'), dt = new Date(Date.UTC(+p[0], p[1] - 1, +p[2])); return DAYS[dt.getUTCDay()] + ', ' + MONTHS[dt.getUTCMonth()] + ' ' + dt.getUTCDate(); }
+
+      var tzSel = $('bk-tz'), daysEl = $('bk-days'), timesEl = $('bk-times'), title = $('bk-mtitle'), errEl = $('bk-error');
+      var phone = matchMedia('(max-width: 700px)'), acc = $('bk-acc');
+      var base, entry, token, email, len = 20, slots = [], tz = 'America/Toronto', byDay = {}, view, picked = null, chosen = null, busy = false, booked = false;
+      var todayK, firstK, lastK;
+      function zoneName() { return tzSel.options[tzSel.selectedIndex] ? tzSel.options[tzSel.selectedIndex].text.split(' (')[0] : ''; }
+      function bucket() {
+        byDay = {};
+        slots.forEach(function (ms) { var o = parts(tz, ms), k = o.year + '-' + o.month + '-' + o.day; (byDay[k] = byDay[k] || []).push({ ms: ms, m: (+o.hour % 24) * 60 + +o.minute }); });
+        var a = parts(tz, Date.now()); todayK = a.year + '-' + a.month + '-' + a.day;
+        var ks = Object.keys(byDay).sort(); firstK = ks[0]; lastK = ks[ks.length - 1];
+      }
+      function drawMonth() {
+        var y = view[0], mo = view[1];
+        title.textContent = MONTHS[mo] + ' ' + y;
+        var start = new Date(Date.UTC(y, mo, 1)).getUTCDay(), n = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), html = '';
+        for (var i = 0; i < start; i++) html += '<span></span>';
+        for (var d = 1; d <= n; d++) {
+          var k = key(y, mo, d), cnt = (byDay[k] || []).length, today = k === todayK ? ' today' : '';
+          if (cnt) html += '<button type="button" class="bk-day' + today + '" data-k="' + k + '" aria-pressed="' + (k === picked) + '" aria-label="' + dayName(k) + ', ' + cnt + (cnt === 1 ? ' time' : ' times') + ' available">' + d + '</button>';
+          else html += '<span class="bk-day' + today + '" aria-hidden="true">' + d + '</span>';
+        }
+        daysEl.innerHTML = html;
+        var lo = Math.min(+firstK.slice(0, 4) * 12 + (firstK.slice(5, 7) - 1), +todayK.slice(0, 4) * 12 + (todayK.slice(5, 7) - 1));
+        $('bk-prev').disabled = y * 12 + mo <= lo;
+        $('bk-next').disabled = y * 12 + mo >= +lastK.slice(0, 4) * 12 + (lastK.slice(5, 7) - 1);
+      }
+      function drawTimes() {
+        if (!picked || !byDay[picked]) { timesEl.innerHTML = '<p class="bk-empty">Choose a day to see the available times.</p>'; return; }
+        timesEl.innerHTML = '<h3>' + dayName(picked) + '</h3><p class="bk-sub">' + len + '-minute session on Zoom</p><div class="bk-list">' +
+          byDay[picked].map(function (s) {
+            var on = chosen === s.ms;
+            return '<div class="bk-row' + (on ? ' on' : '') + '"><button type="button" class="bk-time" data-ms="' + s.ms + '" aria-pressed="' + on + '">' + clock(s.m) + '</button>' +
+              (on ? '<button type="button" class="bk-go" data-ms="' + s.ms + '"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Booking...' : 'Confirm') + '</button>' : '') + '</div>';
+          }).join('') + '</div>';
+      }
+      function pick(k) {
+        picked = k; chosen = null; drawMonth(); drawTimes();
+        if (phone.matches) { acc.classList.add('open'); $('bk').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+      }
+      function refresh(keepDay) {
+        if (!slots.length) {
+          $('bk-main').hidden = true;
+          showError('There are no times available right now. Please check back soon, or contact us and we will arrange a time with you.');
+          return;
+        }
+        $('bk-main').hidden = false;
+        bucket();
+        if (!keepDay || !byDay[picked]) picked = phone.matches ? null : firstK;
+        if (!picked) acc.classList.remove('open');
+        var v = picked || firstK; chosen = null; view = [+v.slice(0, 4), v.slice(5, 7) - 1];
+        drawMonth(); drawTimes();
+      }
+      function showError(t) { errEl.textContent = t; errEl.hidden = !t; }
+      function load(keepDay) {
+        return fetch(base + '/booking/times?program=cesp&province=' + encodeURIComponent(window.CESPBooking.province))
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (!j.ok) throw new Error('times');
+            len = j.minutes || 20;
+            if (!tzSel.options.length) { tzSel.innerHTML = j.zones.map(function (z) { return '<option value="' + z[0] + '">' + z[1] + '</option>'; }).join(''); tz = tzSel.value = j.zone; }
+            slots = j.slots.map(Date.parse); showError(''); refresh(keepDay);
+          })
+          .catch(function () { $('bk-main').hidden = true; showError('The calendar could not be loaded. Please refresh the page and try again.'); });
+      }
+
+      daysEl.addEventListener('click', function (e) { var b = e.target.closest('button[data-k]'); if (b) pick(b.dataset.k); });
+      timesEl.addEventListener('click', function (e) {
+        if (busy) return;
+        var go = e.target.closest('.bk-go'); if (go) { book(+go.dataset.ms); return; }
+        var b = e.target.closest('.bk-time'); if (!b) return;
+        chosen = +b.dataset.ms === chosen ? null : +b.dataset.ms; drawTimes();
+        var c = timesEl.querySelector('.bk-go'); if (c) c.focus();
+      });
+      $('bk-prev').addEventListener('click', function () { view = view[1] ? [view[0], view[1] - 1] : [view[0] - 1, 11]; drawMonth(); });
+      $('bk-next').addEventListener('click', function () { view = view[1] < 11 ? [view[0], view[1] + 1] : [view[0] + 1, 0]; drawMonth(); });
+      tzSel.addEventListener('change', function () { tz = tzSel.value; refresh(true); });
+
+      function book(ms) {
+        busy = true; showError(''); drawTimes();
+        fetch(base + '/booking/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ program: 'cesp', entry: entry, token: token, slot: new Date(ms).toISOString(), tz: tz }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            busy = false;
+            if (j.ok || j.already) { done(j.ok ? ms : null, j.page); return; }
+            if (j.taken) { showError('Sorry, that time was just taken. Please choose another time.'); load(true); return; }
+            throw new Error('not booked');
+          })
+          .catch(function () { busy = false; drawTimes(); showError('Your session could not be booked. Please try again.'); });
+      }
+      function done(ms, page) {
+        booked = true;
+        if (ms) {
+          var o = parts(tz, ms), k = o.year + '-' + o.month + '-' + o.day, m = (+o.hour % 24) * 60 + +o.minute;
+          $('bk-d-date').textContent = dayName(k) + ', ' + o.year;
+          $('bk-d-time').textContent = clock(m) + ' to ' + clock(m + len) + ' (' + zoneName() + ')';
+        }
+        $('bk-d-email').textContent = email || 'your email address';
+        $('bk-page').href = page;
+        $('bk-main').hidden = true;
+        var d = $('bk-done'); d.hidden = false; d.focus();
+      }
+      // Called by the form once the answers are saved.
+      window.CESPBooking = {
+        province: 'Ontario',
+        start: function (b, id, tok, province, mail) {
+          base = b; entry = id; token = tok; email = mail; this.province = province || 'Ontario';
+          if (!booked) load(false);
+        }
+      };
+    })();
+  </script>
+  <script>
+    // Learning Bond page: eligibility questions -> results -> Advantage Plus -> Education Savings Grant -> application.
+    // Grant page (data-mode="cesg"): the same, with the grant results first and the Learning Bond as the third step.
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var MODE = $('ans-el').getAttribute('data-mode'), GRANT = MODE === 'cesg', third = $(GRANT ? 'el-clb' : 'el-cesg');
+      var sel = $('province'), part1 = $('el-part1'), res = $('el-result'), out = $('el-out');
+      var app = $('el-apply'), mine = $('el-ours'), gov = $('el-gov'), err = $('el-err'), end = $('el-end');
+      var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function ours() { return sel.value === 'Ontario' || sel.value === 'British Columbia'; }
+      // What the results allow: eligible for the Bond, children who can be shown Advantage Plus (18 or under) and children
+      // who can receive the grant (17 or under). apOpen / nextOpen: the two Continue buttons have been pressed.
+      var S = { done: false, eligible: false, ap: 0, cesg: 0, apOpen: false, nextOpen: false };
+      function set(el, on) { el.classList.toggle('open', !!on); }
+      function apAns() { var b = document.querySelector('[aria-labelledby="ap-q"] .quiz-opt[aria-pressed="true"]'); return b ? b.textContent.trim() : ''; }
+      function route() {
+        var o = ours(), p = !!sel.value, a = apAns(), topics = S.eligible || S.cesg > 0;
+        // The third step: the grant on the Learning Bond page, the Learning Bond on the grant page.
+        var has3 = GRANT ? S.eligible : S.cesg > 0;
+        // Anything to cover on the call: the Bond, the grant, or interest in Advantage Plus.
+        var want = topics || a === 'Yes';
+        set(app, S.done && (topics || S.ap));
+        // Other provinces: the Government of Canada page when there is a Bond or grant to apply for.
+        set(gov, p && !o && topics);
+        set(mine, o);
+        $('to-ap-box').hidden = !S.ap || S.apOpen;
+        set($('el-ap'), S.ap && S.apOpen);
+        $('ap-next').innerHTML = !has3 ? 'Continue <span aria-hidden="true">&rarr;</span>' : GRANT ?
+          '<span class="lbl-long">Continue to the Canada Learning Bond</span><span class="lbl-short">Continue to CLB</span> <span aria-hidden="true">&rarr;</span>' :
+          '<span class="lbl-long">Continue to the Canada Education Savings Grant</span><span class="lbl-short">Continue to CESG</span> <span aria-hidden="true">&rarr;</span>';
+        $('ap-next-box').hidden = !a || !want || S.nextOpen;
+        set(third, has3 && S.nextOpen);
+        set($('el-app'), want && (S.ap ? S.nextOpen : true));
+        // Nothing to cover: nothing for any child, another province with nothing to apply for, or no to Advantage Plus with
+        // no Bond and no grant.
+        set(end, S.done && (!(topics || S.ap) || (p && !o && !topics) || (o && S.apOpen && a === 'No' && !want)));
+        // Learning Access Grant: inside the Advantage Plus step when the family sees it, otherwise right after the results.
+        var inAP = o && S.ap, lag = $('lag-q'), slot = $(inAP ? 'lag-ap' : 'lag-end');
+        if (lag.parentNode !== slot) slot.appendChild(lag);
+        set($('el-lag-end'), S.done && !inAP && (gov.classList.contains('open') || end.classList.contains('open')));
+      }
+      function closeBelow() { S.done = S.apOpen = S.nextOpen = false; set(res, false); route(); }
+      function go(el) { setTimeout(function () { el.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); }, still ? 0 : 450); }
+      $('to-ap').addEventListener('click', function () { S.apOpen = true; route(); go($('el-ap')); });
+      $('ap-next').addEventListener('click', function () { S.nextOpen = true; route(); go((GRANT ? S.eligible : S.cesg) ? third : $('el-app')); });
+      // The Yes / No buttons are marked by the form script first, then the next step is worked out.
+      $('ap-q-box').addEventListener('click', function (e) { if (e.target.closest('.quiz-opt')) setTimeout(route, 0); });
+      // Any change to the eligibility answers closes the result: check again.
+      ['input', 'change', 'click'].forEach(function (t) {
+        part1.addEventListener(t, function (e) { if (t !== 'click' || e.target.closest('.quiz-opt')) closeBelow(); });
+      });
+      function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      function money(n) { return '$' + n.toLocaleString('en-CA'); }
+      // $500 for the first eligible year, then $100 a year up to and including age 15, maximum $2,000.
+      function cents(n) { return '$' + n.toFixed(2); }
+      // Advantage Plus, iA PAR Wealth 10-year payment, $25,000 coverage (the smallest iA issues), girl, Ontario non-smoker,
+      // 2027 dividend scale 6.40% (~/Projects/advantage-plus data/bands_all.json and data/cv_2027.json, 2026-12-18).
+      // By age 0 to 18: [monthly, total contributions, projected cash value at 65].
+      var AP10 = [[65.99,7919,147789],[67.23,8068,141558],[68.47,8216,135571],[69.75,8370,129818],[71.03,8524,124936],[72.36,8683,120203],[73.6,8832,115615],[74.86,8983,111333],[76.12,9134,107176],[77.42,9290,103141],[78.73,9448,99407],[79.65,9558,95774],[80.55,9666,92241],[81.47,9776,88361],[82.42,9890,84591],[83.36,10003,80930],[85.09,10211,77701],[86.87,10424,74589],[88.69,10643,71588]];
+      function bond(age) { return Math.min(500 + 100 * Math.min(age, 15), 2000); }
+      // ---- The eligibility questions ----
+      var minorsSel = $('el-minors'), adultsSel = $('el-adults'), yn = $('el-adults-yn'), rowsEl = $('el-rows'), incEl = $('el-income'), pastEl = $('el-past');
+      var adultsAns = GRANT ? 'no' : '', minors = [], adults = [];   // the grant page asks only about children under 18
+      function hide(id, v) { var e = $(id); if (e) e.hidden = v; }
+      // Children aged 18 to 20 are asked about the years before they turned 16, not today's income. The lowest and
+      // highest yearly limit for a family with 1 to 3 children across the years that child could have qualified in
+      // (PAST in learningbonds.ca assets/eligibility.js, as of November 2026). Shift these each July.
+      var PAST = { 18: [37178, 53359], 19: [36378, 50197], 20: [35595, 49020] };
+      function pick(group, b) { group.querySelectorAll('.quiz-opt').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); }); }
+      function sized(list, n) { while (list.length < n) list.push({ name: '', age: '', past: '', resp: '' }); list.length = n; }
+      var minorAges = '<option value="">Age</option><option value="0">Under 1</option>', adultAges = '<option value="">Age</option>';
+      for (var i = 1; i <= 17; i++) minorAges += '<option value="' + i + '">' + i + '</option>';
+      for (i = 18; i <= 20; i++) adultAges += '<option value="' + i + '">' + i + '</option>';
+      // One row per child, children under 18 first. Rows keep their answers when the numbers change.
+      function buildRows() {
+        sized(minors, +minorsSel.value || 0);
+        sized(adults, adultsAns === 'yes' ? +adultsSel.value || 0 : 0);
+        function row(c, i, ages) {
+          return '<div class="kid-row" data-i="' + i + '"><input class="text-in" type="text" maxlength="30" autocomplete="off" aria-label="Child ' + (i + 1) + ' first name" value="' + esc(c.name) + '">' +
+            '<select class="select" aria-label="Child ' + (i + 1) + ' age">' + ages + '</select></div>';
+        }
+        var html = minors.map(function (c, i) { return row(c, i, minorAges); }).join('');
+        if (adults.length && minors.length) html += '<p class="el-sub">Aged 18 to 20</p>';
+        html += adults.map(function (c, j) { return row(c, minors.length + j, adultAges); }).join('');
+        rowsEl.innerHTML = html;
+        var all = minors.concat(adults);
+        rowsEl.querySelectorAll('.kid-row').forEach(function (r) {
+          var c = all[+r.dataset.i];
+          r.querySelector('select').value = c.age;
+          r.querySelector('input').addEventListener('input', function (e) { c.name = e.target.value.trim(); buildPast(); buildResp(); });
+          r.querySelector('select').addEventListener('change', function (e) { c.age = e.target.value; buildPast(); });
+        });
+        $('el-kids-q').hidden = !all.length;
+        $('el-income-q').hidden = !minors.length;
+        hide('el-adults-count', adultsAns !== 'yes');
+        hide('el-none', !(minorsSel.value === '0' && adultsAns === 'no'));
+        buildPast();
+        buildResp();
+      }
+      // The RESP question lists each child by name, with Yes and No beside it.
+      var respEl = $('el-resp-rows');
+      function buildResp() {
+        var all = minors.concat(adults);
+        $('el-resp-q').hidden = !all.length;
+        $('el-resp-who').textContent = all.length > 1 ? 'Does each child' : 'Does your child';
+        respEl.innerHTML = all.map(function (c, i) {
+          var nm = esc(c.name || 'Child ' + (i + 1));
+          return '<div class="el-resp-row" data-i="' + i + '"><span class="el-resp-name">' + nm + '</span><div class="quiz-options" role="group" aria-label="' + nm + ': RESP">' +
+            [['yes', 'Yes'], ['no', 'No']].map(function (o) { return '<button type="button" class="quiz-opt" data-value="' + o[0] + '" aria-pressed="' + (c.resp === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+        }).join('');
+        respEl.querySelectorAll('.el-resp-row').forEach(function (r) {
+          var c = all[+r.dataset.i];
+          r.querySelectorAll('.quiz-opt').forEach(function (b) { b.addEventListener('click', function () { pick(r, b); c.resp = b.dataset.value; closeBelow(); }); });
+        });
+      }
+      // The income answers show this family's limit, set by the number of children under 18
+      // (1 to 3: $58,523; 4: $66,036; 5: $73,577; 6: $81,117). A new number clears the earlier answer.
+      function buildIncome() {
+        var n = +minorsSel.value || 0;
+        incEl.innerHTML = !n ? '' : CESP.bands(n).map(function (b) {
+          return '<button type="button" class="quiz-opt" data-band="' + b.key + '" aria-pressed="false">' + CESP.bandLabel(b) + '</button>'; }).join('');
+        incEl.querySelectorAll('.quiz-opt').forEach(function (b) { b.addEventListener('click', function () { pick(incEl, b); }); });
+      }
+      // One question for each child aged 18 to 20 about the family's income before they turned 16. "Not sure" is offered only here.
+      function buildPast() {
+        pastEl.innerHTML = adults.map(function (c, j) {
+          var i = minors.length + j, r = PAST[c.age], nm = esc(c.name || 'Child ' + (i + 1));
+          if (!r) return '';
+          return '<div class="quiz-q past-q" data-j="' + j + '"><p class="q" id="el-past-' + j + '">While ' + nm + ' was 15 or younger, was your <strong>family net income</strong> at or below the limit in at least one year?</p>' +
+            '<p class="hint">Eligibility for the Canada Learning Bond is based on your family\'s income during the years before your child turned 16, not your current income.</p>' +
+            '<p class="hint">For families with one to three children, the annual income limit during those years ranged from ' + money(r[0]) + ' to ' + money(r[1]) + '.</p>' +
+            '<div class="quiz-options" role="group" aria-labelledby="el-past-' + j + '">' +
+            [['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure']].map(function (o) { return '<button type="button" class="quiz-opt" data-value="' + o[0] + '" aria-pressed="' + (c.past === o[0]) + '">' + o[1] + '</button>'; }).join('') +
+            '</div></div>';
+        }).join('');
+        pastEl.querySelectorAll('.past-q').forEach(function (q) {
+          var c = adults[+q.dataset.j];
+          q.querySelectorAll('.quiz-opt').forEach(function (b) { b.addEventListener('click', function () { pick(q, b); c.past = b.dataset.value; closeBelow(); }); });
+        });
+      }
+      minorsSel.addEventListener('change', function () { buildIncome(); buildRows(); });
+      if (adultsSel) adultsSel.addEventListener('change', buildRows);
+      if (yn) yn.querySelectorAll('.quiz-opt').forEach(function (b) { b.addEventListener('click', function () { pick(yn, b); adultsAns = b.dataset.value; buildRows(); }); });
+
+      $('el-check').addEventListener('click', function () {
+        var all = minors.concat(adults), inc = incEl.querySelector('.quiz-opt[aria-pressed="true"]'), bad = [];
+        function need(el, isBad) { el.classList.toggle('bad', isBad); if (isBad) bad.push(el); }
+        need(minorsSel, !minorsSel.value);
+        if (yn) need(yn, !adultsAns);
+        if (adultsAns === 'yes') need(adultsSel, !adultsSel.value);
+        rowsEl.querySelectorAll('.kid-row').forEach(function (r) { need(r.querySelector('input'), !r.querySelector('input').value.trim()); need(r.querySelector('select'), !r.querySelector('select').value); });
+        if (minors.length) need(incEl, !inc);
+        pastEl.querySelectorAll('.past-q').forEach(function (q) { need(q.querySelector('.quiz-options'), !adults[+q.dataset.j].past); });
+        respEl.querySelectorAll('.el-resp-row').forEach(function (r) { need(r.querySelector('.quiz-options'), !all[+r.dataset.i].resp); });
+        need(sel, !sel.value);
+        part1.querySelectorAll('.quiz-q').forEach(function (q) { q.classList.toggle('missing', !!q.querySelector('.bad')); });
+        err.hidden = !bad.length;
+        if (bad.length) { (bad[0].closest('.quiz-q') || bad[0]).scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); return; }
+        if (!all.length) { closeBelow(); return; }   // no children under 21: the note under the question says so
+        var band = inc ? CESP.bands(minors.length).filter(function (b) { return b.key === inc.getAttribute('data-band'); })[0] : null, under = !!(band && band.bond);
+        // bondKids: under 18, eligible, no RESP (covered on the call). adultKids: 18 to 20, eligible, no RESP (they apply
+        // themselves: the Government of Canada page, Todd 2026-12-18). A child with an RESP has likely been paid already.
+        var html = '', notes = [], anyBond = false, bondKids = 0, adultKids = 0, claim = 0, bondRows = '';
+        function kidAge(a) { return a ? a : 'under 1'; }
+        function paid(nm) { return '<p class="resp-has">As ' + nm + ' already has an RESP, this funding may have been deposited into the account. Please review your RESP statements to confirm whether the funding has been received. If you are unable to locate it, contact your RESP provider for assistance.</p>'; }
+        all.forEach(function (c, i) {
+          var nm = esc(c.name), a = +c.age, has = c.resp === 'yes';
+          if (a >= 18) {
+            // 18 to 20: based on the family's income in the years before they turned 16.
+            if (c.past === 'no') { html += '<div class="kid-result"><h3>' + nm + '</h3><p class="kid-line">Not eligible for the Canada Learning Bond.</p></div>'; return; }
+            anyBond = true;
+            if (!has) { adultKids++; claim++; notes.push('At 18 to 20, ' + nm + ' requests the Learning Bond themselves, before they turn 21.'); }
+            html += '<div class="kid-result"><h3>' + nm + (c.past === 'yes' ? ' could collect up to' : ' may be able to collect up to') + '</h3><p class="result-total">' + money(bond(a)) + '</p>' + (has ? paid(nm) : '') +
+              '<ul class="amounts"><li><span class="name">Today<span class="sub">Based on the years before ' + nm + ' turned 16.</span></span><span class="amt">' + money(bond(a)) + '</span></li></ul></div>';
+            return;
+          }
+          var now = under ? bond(a) : 0, later = under ? 2000 - now : 0;
+          bondRows += '<div class="ex-row"><span>' + nm + ', age ' + kidAge(a) + '</span><span>' + (!now ? 'Not eligible' : has ? 'Already has an RESP' : 'Up to ' + money(now + later)) + '</span></div>';
+          if (!now) { html += '<div class="kid-result"><h3>' + nm + '</h3><p class="kid-line">Not eligible for the Canada Learning Bond.</p></div>'; return; }
+          anyBond = true;
+          if (!has) { bondKids++; claim++; }
+          var li = [['Today', '', now]];
+          if (later) li.push(['Going forward', '$100 a year until age 15.', later]);
+          var list = li.map(function (x) { return '<li><span class="name">' + x[0] + (x[1] ? '<span class="sub">' + x[1] + '</span>' : '') + '</span><span class="amt">' + money(x[2]) + '</span></li>'; }).join('');
+          if (li.length > 1) list += '<li class="total"><span class="name">Total</span><span class="amt">' + money(now + later) + '</span></li>';
+          html += '<div class="kid-result"><h3>' + nm + ' could collect up to</h3><p class="result-total">' + money(now + later) + '</p>' + (has ? paid(nm) : '') + '<ul class="amounts">' + list + '</ul></div>';
+        });
+        var eligible = bondKids > 0;
+        var panel = minors.length && !under ? '<div class="result-panel fail"><p>Your family net income exceeds the qualifications for the Canada Learning Bond.</p></div>' : '';
+        if (anyBond) notes.unshift('These amounts are estimates for illustrative purposes. The actual amount your child is eligible to receive may vary depending on your family\'s adjusted net income for each year of eligibility.');
+        if (claim) notes.unshift('This is money provided by the Government of Canada to help support your ' + (claim > 1 ? 'children\'s' : 'child\'s') + ' future education. No personal contributions are required. You simply need to apply to receive the money your ' + (claim > 1 ? 'children are' : 'child is') + ' eligible for.');
+        var adultLink = adultKids ? '<p class="el-note"><a class="btn btn-wide" href="https://www.canada.ca/en/services/benefits/education/education-savings/opening-plan.html" target="_blank" rel="noopener">See how to apply</a></p>' : '';
+        // The grant: each child aged 17 or under. With an RESP it is most likely already being paid on contributions; without
+        // one, the most they can still collect from now (cesp-figures.js), as basic and additional grant. At 16 and 17 the grant
+        // needs saving in an RESP before the end of the year they turned 15, so with no RESP there is none.
+        var minorKids = all.filter(function (c) { return +c.age <= 17; }), grantKids = 0, late = false, now = new Date(), y0 = now.getFullYear(), grantHtml = '', grantRows = '';
+        minorKids.forEach(function (c) {
+          var a = +c.age, nm = esc(c.name), txt = 'Already has an RESP';
+          if (c.resp === 'yes') grantHtml += '<div class="kid-result"><h3>' + nm + '</h3>' + paid(nm) + '</div>';
+          else {
+            var m = band ? CESP.maximizer({ birth: y0 - a, band: band, now: now }) : null;
+            if (m !== null) {
+              var pr = CESP.project({ birth: y0 - a, band: band, now: now, rate: 0, monthly: m }), tot = Math.round(pr.grants), basic = Math.round(pr.basic);
+              grantKids++; txt = 'Up to ' + money(tot);
+              var li = '<li><span class="name">Basic grant</span><span class="amt">' + money(basic) + '</span></li>';
+              if (tot > basic) li += '<li><span class="name">Additional grant</span><span class="amt">' + money(tot - basic) + '</span></li><li class="total"><span class="name">Total</span><span class="amt">' + money(tot) + '</span></li>';
+              grantHtml += '<div class="kid-result"><h3>' + nm + ' could collect up to</h3><p class="result-total">' + money(tot) + '</p><ul class="amounts">' + li + '</ul></div>';
+            } else { late = true; txt = 'Not available'; grantHtml += '<div class="kid-result"><h3>' + nm + '</h3><p class="kid-line">Not eligible for the Canada Education Savings Grant.</p></div>'; }
+          }
+          grantRows += '<div class="ex-row"><span>' + nm + ', age ' + kidAge(a) + '</span><span>' + txt + '</span></div>';
+        });
+        var noteP = function (t) { return '<p class="el-note">' + t + '</p>'; };
+        if (GRANT) {
+          // Grant page: the grant is the result; the Learning Bond is the third step.
+          var gNotes = [];
+          if (grantKids) gNotes.push('The grant is paid only on money you contribute to the RESP.', 'These amounts are estimates for illustrative purposes. The actual amount your child is eligible to receive may vary depending on your family\'s adjusted net income for each year of eligibility.');
+          if (late) gNotes.push('For children aged 16 and 17, the grant is only paid if saving in an RESP started before the end of the year they turned 15.');
+          out.innerHTML = '<span class="eyebrow">Eligibility</span>' + grantHtml + gNotes.map(noteP).join('');
+          $('clb-kids').innerHTML = '<p class="ex-label">Learning Bond available:</p>' + bondRows;
+        } else {
+          out.innerHTML = '<span class="eyebrow">Eligibility</span>' + panel + html + notes.map(noteP).join('') + adultLink;
+          $('cesg-kids').innerHTML = '<p class="ex-label">Grant still available:</p>' + grantRows;
+          $('cesg-late').hidden = !late;
+        }
+
+        // What the application sends: every child (first name and year of birth from the age) and the income answer.
+        var y = new Date().getFullYear();
+        $('kids').value = String(all.length);
+        document.querySelectorAll('.kid-n').forEach(function (el) { el.textContent = all.length === 1 ? el.dataset.one : el.dataset.many; });
+        $('child-rows').innerHTML = all.map(function (c) { return '<div class="child-row" data-resp="' + (c.resp === 'yes' ? 'Yes' : 'No') + '"><input value="' + esc(c.name) + '"><select><option selected>' + (y - +c.age) + '</option></select></div>'; }).join('');
+        $('income-opts').innerHTML = '<button type="button" class="quiz-opt" aria-pressed="true" data-band="' + (inc ? inc.getAttribute('data-band') : '') + '">' + (inc ? esc(inc.textContent) : 'Not asked (children aged 18 to 20 only)') + '</button>';
+        // Advantage Plus: each child aged 18 or under, eligible for the Bond or not.
+        var apKids = all.filter(function (c) { return +c.age <= 18; });
+        $('ap-q-box').hidden = !apKids.length;
+        $('ap-who').textContent = apKids.length > 1 ? 'your children' : 'your child';
+        $('ap-kids').innerHTML = apKids.map(function (c) {
+          var f = AP10[+c.age];
+          return '<div class="example"><p class="ex-label">' + esc(c.name) + ', age ' + (+c.age ? c.age : 'under 1') + '</p>' +
+            '<div class="ex-row"><span>Monthly contribution</span><span>' + cents(f[0]) + '</span></div>' +
+            '<div class="ex-row"><span>Contribution period</span><span>10 years</span></div>' +
+            '<div class="ex-row"><span>Total contributions</span><span>' + money(f[1]) + '</span></div>' +
+            '<div class="ex-row"><span>Projected value at 65</span><span>' + money(f[2]) + '</span></div></div>';
+        }).join('');
+        // The application asks only what is left: the Canada Child Benefit when a child under 18 has the Bond to collect.
+        // The RESP was asked for each child above; the grant is applied for whenever a child can still receive it.
+        var box = function (q) { return document.getElementById(q).closest('.quiz-q'); };
+        function press(q, yes) { box(q).querySelectorAll('.quiz-opt').forEach(function (b, k) { b.setAttribute('aria-pressed', (k === 0) === yes ? 'true' : 'false'); }); }
+        box('ccb-q').hidden = !eligible;
+        box('resp-q').hidden = box('cesg-q').hidden = true;
+        press('resp-q', all.some(function (c) { return c.resp === 'yes'; }));
+        press('cesg-q', grantKids > 0);
+        S = { done: true, eligible: eligible, ap: apKids.length, cesg: grantKids, apOpen: false, nextOpen: false };
+        res.classList.add('open');
+        route();
+        setTimeout(function () { out.focus({ preventScroll: true }); res.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); }, still ? 0 : 450);
+      });
+    })();
+  </script>
+  <script src="/assets/alert.js?v=3"></script>
 </body>
 </html>

@@ -251,7 +251,7 @@
     var blocks = [], notes = [], hasResp = [], charts = 0, eligible = false, anyBond = false, claimKids = 0, toApply = 0;
     // A child who already has an RESP has most likely been paid this money already: say so under
     // their amount, and send them to their statements rather than to an application.
-    function paid(nm) { return '<p class="resp-has">Because ' + nm + ' already has an RESP, this money has likely already been paid into it. Please check your RESP statements. If you do not see it, contact your RESP provider.</p>'; }
+    function paid(nm) { return '<p class="resp-has">As ' + nm + ' already has an RESP, this funding may have been deposited into the account. Please review your RESP statements to confirm whether the funding has been received. If you are unable to locate it, contact your RESP provider for assistance.</p>'; }
     var overLimit = minors.length && !under;
 
     all().forEach(function (c, i) {

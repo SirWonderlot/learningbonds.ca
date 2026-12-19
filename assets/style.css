@@ -424,6 +424,8 @@ main { display: block; }
 }
 .footer-grid ul { list-style: none; padding: 0; margin: 0; }
 .footer-grid li { margin-bottom: .45rem; }
+/* Footer: a resource that is not available yet (Learning Access Grant), same look as the links but not clickable */
+.footer-grid li.soon { color: #fff; }
 .footer-about p { max-width: 36ch; }
 .footer-brand {
   display: flex;
@@ -623,3 +625,6 @@ main { display: block; }
 .site-header .wrap, .site-footer .wrap { max-width: calc(var(--prose) + 2.5rem); }
 /* Page titles and sections share the same column (the grey panels keep their own, wider width) */
 .page-intro .wrap, .section > .wrap { max-width: calc(var(--prose) + 2.5rem); }
+
+/* A grey panel that ends the page keeps a white gap above the footer on desktop, the same as the side margins; none on phones (Todd 2026-12-18) */
+@media (min-width: 641px) { main > section.process:last-child, main > section.program:last-child { margin-bottom: 30px; } } /* same as the 30px white margins at the sides */
