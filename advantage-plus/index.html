@@ -160,8 +160,11 @@ const CV={"110Y23|M|0":[[0,106,101292,1],[0,281,103308,1],[0,528,106013,1],[0,84
 const ANCH=[0,3,6,9,12,15,18];
 const Q=new URLSearchParams(location.search);
 const st={age:Math.min(18,Math.max(0,parseInt(Q.get('age')||'4'))),g:Q.get('sex')==='M'?'M':'F',name:Q.get('name')||'Emma',prod:'Y31',pay:'120',day:+(Q.get('day')||1.5)};
-const OPTS=[0,.5,1,1.5,2].map(d=>+(st.day+d).toFixed(2));
-let pick=st.day;
+// No budget is given (Todd 2026-12-22): the buttons are coverage amounts, each showing what it costs a day,
+// with its projected value at 65 (Todd: more compelling than coverage), so the highlighted button always
+// matches the tiles below. The amounts behind them are $25,000 to $100,000 of coverage, starting at the minimum.
+const COVERS=[25000,35000,50000,75000,100000];
+let pick=COVERS[0];
 const $=id=>document.getElementById(id), money=n=>'$'+Math.round(n).toLocaleString('en-CA'), money2=n=>'$'+n.toFixed(2);
 const toMonth=d=>d*365/12;
 function code(){return st.pay+st.prod}
@@ -188,11 +191,11 @@ $('nm').value=st.name;$('nm').oninput=e=>{st.name=e.target.value.trim()||'Your c
 function col(c,h,rows){return '<div class="lg"><h4><i style="background:'+c+'"></i>'+h+'</h4><dl class="lf">'+rows.map(r=>r.length>1?'<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>':'<dd class="one">'+r[0]+'</dd>').join('')+'</dl></div>'}
 function render(){
   segs();
-  const c=code(), PAY=st.pay==='110'?10:st.pay==='120'?20:0, ok=b=>coverFor(c,toMonth(b))>0;
-  if(!ok(pick))pick=OPTS.find(ok)||OPTS[OPTS.length-1];
-  $('opts').innerHTML=OPTS.map(b=>{const f=coverFor(c,toMonth(b));return '<button type="button" class="opt'+(b===pick?' on':'')+'" data-b="'+b+'"'+(f?'':' disabled')+'>'+(b===st.day?'<em>Your budget</em>':'')+'<b>'+money2(b)+' a day</b><span>'+(f?money(f)+' coverage':'Below the minimum')+'</span></button>'}).join('');
-  $('opts').querySelectorAll('.opt:not([disabled])').forEach(o=>o.onclick=()=>{pick=+o.dataset.b;render()});
-  const face=coverFor(c,toMonth(pick)), nm=st.name;
+  const c=code(), PAY=st.pay==='110'?10:st.pay==='120'?20:0, ok=f=>prem(c,f)!=null;
+  if(!ok(pick))pick=COVERS.find(ok)||COVERS[0];
+  $('opts').innerHTML=COVERS.map(f=>{const m=prem(c,f);return '<button type="button" class="opt'+(f===pick?' on':'')+'" data-f="'+f+'"'+(m?'':' disabled')+'><b>'+(m?money2(m*12/365)+' a day':'Not available')+'</b><span>'+(m?money(values(c,f,m).find(r=>r.age===65).proj)+' at 65':'')+'</span></button>'}).join('');
+  $('opts').querySelectorAll('.opt:not([disabled])').forEach(o=>o.onclick=()=>{pick=+o.dataset.f;render()});
+  const face=ok(pick)?pick:0, nm=st.name;
   $('who').textContent=nm+' (age '+st.age+')';
   if(!face){['tiles','journey','two','note','tbl'].forEach(id=>$(id).innerHTML='');$('tiles').innerHTML='<p>None of these amounts reaches the $25,000 minimum for this plan at this age.</p>';return}
   const m=prem(c,face), d=m*12/365, v=values(c,face,m), endAge=PAY?st.age+PAY:100;
