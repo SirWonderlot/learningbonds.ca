@@ -80,7 +80,7 @@ table:not(.all) tr.x{display:none}
 .opts{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .opt{font:inherit;text-align:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 8px;cursor:pointer;color:var(--txt);position:relative}
 .opt b{display:block;color:var(--ink);font-size:1.15rem;font-weight:600}
-.opt span{font-size:.92rem;color:var(--muted)}
+.opt span{display:block;margin:6px 14px 0;padding-top:6px;border-top:1px solid #e3e8ef;font-size:.92rem;color:var(--muted)}
 .opt em{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-style:normal;font-size:.75rem;font-weight:600;background:#fff;color:var(--blue);padding:0 6px;white-space:nowrap}
 .opt.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue);background:#f3f7fc}
 .opt.on span{color:var(--ink)}
@@ -130,7 +130,7 @@ dl.lf dd.one{grid-column:1/-1;text-align:left;font-weight:400;color:var(--txt)}
     <div class="seg" id="prod" role="group" aria-label="Version"><button type="button" data-v="Y23">Estate</button><button type="button" data-v="Y31">Wealth</button></div>
     <div class="seg" id="pay" role="group" aria-label="Payment"><button type="button" data-v="110">10-year payment</button><button type="button" data-v="120">20-year payment</button><button type="button" data-v="100">Payable to age 100</button></div>
   </div>
-  <div class="lab"><span>Compare daily contributions</span></div>
+  <div class="lab"><span>Projected value at age 65</span></div>
   <div class="opts" id="opts"></div>
 </div></div></div>
 
@@ -193,7 +193,7 @@ function render(){
   segs();
   const c=code(), PAY=st.pay==='110'?10:st.pay==='120'?20:0, ok=f=>prem(c,f)!=null;
   if(!ok(pick))pick=COVERS.find(ok)||COVERS[0];
-  $('opts').innerHTML=COVERS.map(f=>{const m=prem(c,f);return '<button type="button" class="opt'+(f===pick?' on':'')+'" data-f="'+f+'"'+(m?'':' disabled')+'><b>'+(m?money2(m*12/365)+' a day':'Not available')+'</b><span>'+(m?money(values(c,f,m).find(r=>r.age===65).proj)+' at 65':'')+'</span></button>'}).join('');
+  $('opts').innerHTML=COVERS.map(f=>{const m=prem(c,f);return '<button type="button" class="opt'+(f===pick?' on':'')+'" data-f="'+f+'"'+(m?'':' disabled')+'><b>'+(m?money(values(c,f,m).find(r=>r.age===65).proj):'Not available')+'</b><span>'+(m?money2(m*12/365)+'/day':'')+'</span></button>'}).join('');
   $('opts').querySelectorAll('.opt:not([disabled])').forEach(o=>o.onclick=()=>{pick=+o.dataset.f;render()});
   const face=ok(pick)?pick:0, nm=st.name;
   $('who').textContent=nm+' (age '+st.age+')';
