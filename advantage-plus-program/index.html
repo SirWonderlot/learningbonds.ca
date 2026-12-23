@@ -319,8 +319,7 @@
               <div class="next" id="ap-no-prov"><div class="next-in"><div class="el-out">
                 <span class="eyebrow">Eligibility</span>
                 <p class="kid-line">The Advantage Plus Program is currently available in Ontario and British Columbia only.</p>
-                <p class="el-end-p">Thank you for checking your eligibility.</p>
-                <a class="btn btn-wide" href="/">Return to the home page</a>
+                <a class="btn btn-wide" style="margin-top:1.25rem" href="/">Return to the home page</a>
               </div></div></div>
 
               <div id="ap-qs" hidden>
@@ -665,7 +664,7 @@
             '<div class="ex-row"><span>Projected value at 65</span><span>' + money(f[2]) + '</span></div></div></div>';
         });
         if (anyOk) html += '<p class="hint ap-fine">Projected values are based on the current dividend scale and are not guaranteed.</p>';
-        if (!anyOk) html += '<p class="el-end-p">Thank you for checking your eligibility.</p><a class="btn btn-wide" href="/">Return to the home page</a>';
+        if (!anyOk) html += '<a class="btn btn-wide" style="margin-top:1.25rem" href="/">Return to the home page</a>';
         out.innerHTML = html; show(res, true); show(info, anyOk);
         out.focus({ preventScroll: true });
         setTimeout(function () { res.scrollIntoView({ block: 'start', behavior: still0 ? 'auto' : 'smooth' }); }, still0 ? 0 : 450);
