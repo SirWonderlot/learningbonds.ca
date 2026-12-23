@@ -5,8 +5,8 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mock-up: Canada Education Savings Program (CESP) application, form 1 | LearningBonds.ca</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=2">
-  <link rel="stylesheet" href="/assets/style.css?v=23">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=3">
+  <link rel="stylesheet" href="/assets/style.css?v=26">
   <script>document.documentElement.classList.add('js')</script>
   <style>
     .text-in { font: inherit; font-size: 1.05rem; min-height: 46px; padding: .55rem .7rem; border: 1px solid #b8c3ce; border-radius: 8px; color: var(--ink); width: 100%; max-width: 360px; box-sizing: border-box; }
@@ -62,7 +62,7 @@
     .bk-tz .select { max-width: 320px; }
     .bk-times h3 { margin: .35rem 0 .15rem; font-size: 1.1rem; font-weight: 600; color: var(--ink); }
     .bk-sub { margin: 0 0 .8rem; font-size: 1rem; color: var(--muted); }
-    .bk-list { display: grid; gap: .5rem; max-height: 392px; overflow-y: auto; padding: 2px; }
+    .bk-list { display: grid; gap: .5rem; max-height: 392px; overflow-y: auto; padding: 14px; margin: -12px; }
     .bk-row { display: grid; grid-template-columns: 1fr; gap: .4rem; }
     .bk-row.on { grid-template-columns: 1fr 1fr; }
     .bk-time, .bk-go { font: inherit; font-size: 1.05rem; min-height: 48px; border-radius: 10px; cursor: pointer; }
@@ -71,6 +71,11 @@
     .bk-row.on .bk-time { background: var(--muted); border-color: var(--muted); color: #fff; }
     .bk-go { border: 0; background: var(--link); color: #fff; font-weight: 600; }
     .bk-go:hover { background: var(--link-hover); }
+    /* Confirm must not be missed (Todd 2026-12-22): a pulsing blue ring until it is pressed */
+    .bk-go { border: 2px solid #1a4d8f; font-weight: 600; animation: bkPulse 1.4s ease-out infinite; }
+    .bk-go[disabled] { animation: none; }
+    @keyframes bkPulse { 0% { box-shadow: 0 0 0 0 rgba(26,77,143,.6); } 70% { box-shadow: 0 0 0 12px rgba(26,77,143,0); } 100% { box-shadow: 0 0 0 0 rgba(26,77,143,0); } }
+    @media (prefers-reduced-motion: reduce) { .bk-go { animation: none; box-shadow: 0 0 0 4px rgba(26,77,143,.35); } }
     .bk-empty { margin: 0; color: var(--muted); font-size: 1rem; }
     .bk-done { padding: 1.6rem 1.4rem 1.5rem; text-align: center; }
     .bk-done:focus { outline: none; }
@@ -83,6 +88,7 @@
     .bk-done p { max-width: 420px; margin: 0 auto .9rem; }
     .bk-done .bk-sent { text-align: left; }
     .bk-again { font: inherit; background: none; border: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: .3rem; }
+    .bk-done .bk-home { margin-top: 1.4rem; }
     @media (max-width: 700px) and (prefers-reduced-motion: no-preference) { .bk-acc { transition: grid-template-rows .45s ease, visibility .45s, margin-top .45s; } }
     @media (max-width: 700px) {
       .bk-main { grid-template-columns: 1fr; gap: 1.1rem; padding: 1rem .9rem 1.1rem; }
@@ -99,7 +105,7 @@
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="/">
-        <img src="/assets/logo-flag.png?v=2" alt="" width="40" height="40">
+        <img src="/assets/logo-book.png?v=3" alt="" width="40" height="40">
         <span><span class="brand-name">LearningBonds.ca</span><span class="brand-tag">Education savings information</span></span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
@@ -272,7 +278,7 @@
                       <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg><span>Zoom, with your CESP advisor</span></li>
                     </ul>
                     <p class="bk-sent">We have sent the details, the Zoom link and a calendar invite to <strong id="bk-d-email"></strong>.</p>
-                    <p><a class="bk-again" id="bk-page" href="#">View or change your session</a></p>
+                    <p><a class="bk-again" id="bk-page" href="#">View or change your session</a></p><p class="bk-home"><a class="btn" href="/">Return to the home page</a></p>
                   </div>
                 </div>
                 <p class="bk-empty" id="bk-error" role="alert" hidden></p>
@@ -431,7 +437,7 @@
       }
       function drawTimes() {
         if (!picked || !byDay[picked]) { timesEl.innerHTML = '<p class="bk-empty">Choose a day to see the available times.</p>'; return; }
-        timesEl.innerHTML = '<h3>' + dayName(picked) + '</h3><p class="bk-sub">' + len + '-minute session on Zoom</p><div class="bk-list">' +
+        timesEl.innerHTML = '<h3>' + dayName(picked) + '</h3><p class="bk-sub">' + len + '-minute session on Zoom. Choose a time, then press <strong>Confirm</strong> to book it.</p><div class="bk-list">' +
           byDay[picked].map(function (s) {
             var on = chosen === s.ms;
             return '<div class="bk-row' + (on ? ' on' : '') + '"><button type="button" class="bk-time" data-ms="' + s.ms + '" aria-pressed="' + on + '">' + clock(s.m) + '</button>' +

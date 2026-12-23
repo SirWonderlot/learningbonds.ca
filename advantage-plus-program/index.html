@@ -96,6 +96,17 @@
     .select.bad, .text-in.bad, .quiz-options.bad .quiz-opt { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
     .field-err { color: var(--accent); font-size: .95rem; margin: .35rem 0 0; }
     .req-error { margin: 0 0 1rem; padding: .8rem 1rem; background: var(--fail-bg); border: 1px solid var(--fail-line); border-radius: var(--radius); color: var(--accent); }
+    .el-out { padding-top: 1.5rem; outline: none; }
+    .el-out .eyebrow { display: block; margin-bottom: .35rem; }
+    .el-out .kid-result + .kid-result { margin-top: 1.5rem; }
+    .example { background: #f5f5f7; border-radius: 10px; padding: .85rem 1rem; margin: 0 0 .9rem; color: var(--ink); }
+    .example .ex-label { color: var(--accent); margin-bottom: .35rem; }
+    .example p { margin: 0; }
+    .el-out .kid-result .example { margin: .75rem 0 0; }
+    .el-out .ap-fine { margin: 1rem 0 0; }
+    .el-out .kid-line { margin: .3rem 0 0; color: var(--ink); }
+    .el-out .el-end-p { margin: 1.25rem 0 1rem; }
+    .ap-info-body { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
     .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     /* Booking calendar (our own, in place of Calendly) */
     .bk [hidden] { display: none !important; }
@@ -118,7 +129,7 @@
     .bk-tz .select { max-width: 320px; }
     .bk-times h3 { margin: .35rem 0 .15rem; font-size: 1.1rem; font-weight: 600; color: var(--ink); }
     .bk-sub { margin: 0 0 .8rem; font-size: 1rem; color: var(--muted); }
-    .bk-list { display: grid; gap: .5rem; max-height: 392px; overflow-y: auto; padding: 2px; }
+    .bk-list { display: grid; gap: .5rem; max-height: 392px; overflow-y: auto; padding: 14px; margin: -12px; }
     .bk-row { display: grid; grid-template-columns: 1fr; gap: .4rem; }
     .bk-row.on { grid-template-columns: 1fr 1fr; }
     .bk-time, .bk-go { font: inherit; font-size: 1.05rem; min-height: 48px; border-radius: 10px; cursor: pointer; }
@@ -127,6 +138,11 @@
     .bk-row.on .bk-time { background: var(--muted); border-color: var(--muted); color: #fff; }
     .bk-go { border: 0; background: #dbe7f6; color: #1a4d8f; font-weight: 400; }
     .bk-go:hover { background: #c9dbf1; color: #0f3466; }
+    /* Confirm must not be missed (Todd 2026-12-22): a pulsing blue ring until it is pressed */
+    .bk-go { border: 2px solid #1a4d8f; font-weight: 600; animation: bkPulse 1.4s ease-out infinite; }
+    .bk-go[disabled] { animation: none; }
+    @keyframes bkPulse { 0% { box-shadow: 0 0 0 0 rgba(26,77,143,.6); } 70% { box-shadow: 0 0 0 12px rgba(26,77,143,0); } 100% { box-shadow: 0 0 0 0 rgba(26,77,143,0); } }
+    @media (prefers-reduced-motion: reduce) { .bk-go { animation: none; box-shadow: 0 0 0 4px rgba(26,77,143,.35); } }
     .bk-empty { margin: 0; color: var(--muted); font-size: 1rem; }
     .bk-done { padding: 1.6rem 1.4rem 1.5rem; text-align: center; }
     .bk-done:focus { outline: none; }
@@ -139,6 +155,7 @@
     .bk-done p { max-width: 420px; margin: 0 auto .9rem; }
     .bk-done .bk-sent { text-align: left; }
     .bk-again { font: inherit; background: none; border: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: .3rem; }
+    .bk-done .bk-home { margin-top: 1.4rem; }
     @media (max-width: 700px) and (prefers-reduced-motion: no-preference) { .bk-acc { transition: grid-template-rows .45s ease, visibility .45s, margin-top .45s; } }
     @media (max-width: 700px) {
       .bk-main { grid-template-columns: 1fr; gap: 1.1rem; padding: 1rem .9rem 1.1rem; }
@@ -282,10 +299,8 @@
           <p>Your session takes approximately 20 minutes and is conducted over Zoom.</p>
           <p>There are no fees for your review session or for the assistance provided by your advisor, and there is no obligation to participate.</p>
         </div>
-        <div class="program-cta"><button class="btn btn-wide" type="button" id="ap-open" aria-expanded="false" aria-controls="ap-book">Schedule Your Advantage Plus Program Review <span aria-hidden="true">&rarr;</span></button></div>
-        <!-- Opens under the button: the client's details, then the booking calendar (our own, on sessions.grants.education).
-             Questions, labels and the two lines under "Schedule your..." copied from the CESP application form ("CESP advisor" -> "advisor"). -->
-        <div class="next ap-book" id="ap-book">
+        <!-- No Schedule button: the eligibility check is open on the page, like the CLB page (Todd 2026-12-22). -->
+        <div class="ap-book" id="ap-book">
           <div class="next-in">
             <form class="quiz-box" id="form1" novalidate>
               <div class="quiz-q">
@@ -294,10 +309,21 @@
                 <p class="hint">The Advantage Plus Program is currently available in Ontario and British Columbia.</p>
                 <select class="select" id="province">
                   <option value="">Select your province…</option>
-                  <option>British Columbia</option><option>Ontario</option>
+                  <option>Alberta</option><option>British Columbia</option><option>Manitoba</option>
+                  <option>New Brunswick</option><option>Newfoundland and Labrador</option><option>Nova Scotia</option>
+                  <option>Ontario</option><option>Prince Edward Island</option><option>Quebec</option>
+                  <option>Saskatchewan</option><option>Northwest Territories</option><option>Nunavut</option><option>Yukon</option>
                 </select>
               </div>
+              <!-- Any other province: not eligible, nothing else is asked. -->
+              <div class="next" id="ap-no-prov"><div class="next-in"><div class="el-out">
+                <span class="eyebrow">Eligibility</span>
+                <p class="kid-line">The Advantage Plus Program is currently available in Ontario and British Columbia only.</p>
+                <p class="el-end-p">Thank you for checking your eligibility.</p>
+                <a class="btn btn-wide" href="/">Return to the home page</a>
+              </div></div></div>
 
+              <div id="ap-qs" hidden>
               <div class="quiz-q">
                 <h2 class="sec-title">Your children</h2>
                 <label for="kids">How many <strong>children</strong> would you like to include?</label>
@@ -314,6 +340,42 @@
                 <div id="child-rows"></div>
               </div>
 
+              <!-- Qualifying questions (approved by Todd 2026-12-22). -->
+              <div class="quiz-q">
+                <p class="q" id="q-citizen-label">Is <span class="who-kid">your child</span> a <strong>Canadian citizen or permanent resident</strong>?</p>
+                <div class="quiz-options" id="q-citizen" role="group" aria-labelledby="q-citizen-label">
+                  <button type="button" class="quiz-opt" data-value="yes" aria-pressed="false">Yes</button>
+                  <button type="button" class="quiz-opt" data-value="no" aria-pressed="false">No</button>
+                </div>
+              </div>
+
+              <div class="quiz-q">
+                <h2 class="sec-title">About you</h2>
+                <p class="q" id="q-rel-label">Are you the <strong>parent, grandparent or legal guardian</strong> of <span class="who-kid">your child</span>?</p>
+                <div class="quiz-options" id="q-rel" role="group" aria-labelledby="q-rel-label">
+                  <button type="button" class="quiz-opt" data-value="yes" aria-pressed="false">Yes</button>
+                  <button type="button" class="quiz-opt" data-value="no" aria-pressed="false">No</button>
+                </div>
+              </div>
+
+              <div class="quiz-q">
+                <p class="q" id="q-adult-label">Are you <strong id="adult-age">18</strong><strong> years of age or older</strong>?</p>
+                <p class="hint" id="adult-hint">The age of majority in Ontario is 18.</p>
+                <div class="quiz-options" id="q-adult" role="group" aria-labelledby="q-adult-label">
+                  <button type="button" class="quiz-opt" data-value="yes" aria-pressed="false">Yes</button>
+                  <button type="button" class="quiz-opt" data-value="no" aria-pressed="false">No</button>
+                </div>
+              </div>
+
+              <div class="quiz-actions">
+                <p class="req-error" id="el-err" role="alert" hidden>Please answer all qualifying questions before proceeding.</p>
+                <button class="btn btn-wide" type="button" id="el-check">Check eligibility <span aria-hidden="true">&rarr;</span></button>
+              </div>
+              </div>
+
+              <div class="next" id="el-result"><div class="next-in"><div class="el-out" id="el-out" tabindex="-1"></div></div></div>
+
+              <div class="next" id="ap-info"><div class="next-in"><div class="ap-info-body">
               <div class="quiz-q">
                 <h2 class="sec-title">Your information</h2>
                 <div class="field">
@@ -375,13 +437,14 @@
                 <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg><span>Zoom, with your advisor</span></li>
               </ul>
               <p class="bk-sent">We have sent the details, the Zoom link and a calendar invite to <strong id="bk-d-email"></strong>.</p>
-              <p><a class="bk-again" id="bk-page" href="#">View or change your session</a></p>
+              <p><a class="bk-again" id="bk-page" href="#">View or change your session</a></p><p class="bk-home"><a class="btn" href="/">Return to the home page</a></p>
             </div>
           </div>
                     <p class="bk-empty" id="bk-error" role="alert" hidden></p>
                   </div>
                 </div>
               </div>
+              </div></div></div>
             </form>
           </div>
         </div>
@@ -523,23 +586,90 @@
       document.getElementById('kids').addEventListener('change', function () { draw(+this.value || 0); });
       var form = document.getElementById('form1'), next = document.getElementById('next');
       var still0 = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      // The Schedule button opens the form under it (and closes it again).
-      var openBtn = document.getElementById('ap-open'), book = document.getElementById('ap-book');
-      openBtn.addEventListener('click', function () {
-        var open = !book.classList.contains('open');
-        book.classList.toggle('open', open); openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (!open) return;
-        setTimeout(function () {
-          document.getElementById('book-title').focus({ preventScroll: true });
-          book.scrollIntoView({ block: 'start', behavior: still0 ? 'auto' : 'smooth' });
-        }, still0 ? 0 : 450);
-      });
       // From the eligibility results: the child's first name and the province are filled in.
       (function () {
         var q = new URLSearchParams(location.search), P = { AB: 'Alberta', BC: 'British Columbia', MB: 'Manitoba', NB: 'New Brunswick', NL: 'Newfoundland and Labrador', NS: 'Nova Scotia', ON: 'Ontario', PE: 'Prince Edward Island', QC: 'Quebec', SK: 'Saskatchewan', NT: 'Northwest Territories', NU: 'Nunavut', YT: 'Yukon' };
         if (P[q.get('prov')]) document.getElementById('province').value = P[q.get('prov')];
         if (q.get('name')) { document.getElementById('kids').value = '1'; draw(1); document.querySelector('.child-row input').value = q.get('name').slice(0, 60); }
       })();
+      // ---- Eligibility check (approved by Todd 2026-12-22) ----
+      function $(id) { return document.getElementById(id); }
+      function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      var prov = $('province'), qs = $('ap-qs'), res = $('el-result'), out = $('el-out'), info = $('ap-info');
+      function show(el, on) { el.classList.toggle('open', on); }
+      function closeBelow() { show(res, false); show(info, false); next.classList.remove('open'); }
+      // Ontario or B.C.: the rest of the questions. Any other province: not eligible, nothing else is asked.
+      function onProv() {
+        var p = prov.value, ok = p === 'Ontario' || p === 'British Columbia', age = p === 'British Columbia' ? 19 : 18;
+        show($('ap-no-prov'), !!p && !ok); qs.hidden = !ok; closeBelow();
+        $('adult-age').textContent = age;
+        $('adult-hint').textContent = 'The age of majority in ' + (p === 'British Columbia' ? 'British Columbia' : 'Ontario') + ' is ' + age + '.';
+      }
+      prov.addEventListener('change', onProv); onProv();
+      function whoKid() { var n = +$('kids').value || 0; document.querySelectorAll('.who-kid').forEach(function (el) { el.textContent = n > 1 ? 'each child' : 'your child'; }); }
+      $('kids').addEventListener('change', whoKid); whoKid();
+      qs.querySelectorAll('.quiz-options').forEach(function (g) {
+        g.addEventListener('click', function (e) {
+          var b = e.target.closest('.quiz-opt'); if (!b) return;
+          g.querySelectorAll('.quiz-opt').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        });
+      });
+      function yn(id) { var b = document.querySelector('#' + id + ' .quiz-opt[aria-pressed="true"]'); return b ? b.dataset.value : ''; }
+      // Changing an answer closes the results (check again).
+      ['input', 'change', 'click'].forEach(function (t) {
+        qs.addEventListener(t, function (e) {
+          if (t === 'click' && !e.target.closest('.quiz-opt')) return;
+          if (t === 'click' && e.target.closest('#el-check')) return;
+          closeBelow();
+          if (!$('el-err').hidden || qs.querySelector('.bad')) setTimeout(function () { elCheck(false); }, 0);
+        });
+      });
+      function elCheck(show1) {
+        var bad = [];
+        function need(el, isBad) { if (show1 || el.classList.contains('bad')) el.classList.toggle('bad', isBad); if (isBad) bad.push(el); }
+        need($('kids'), !$('kids').value);
+        document.querySelectorAll('.child-row').forEach(function (r) {
+          need(r.querySelector('input'), !r.querySelector('input').value.trim());
+          need(r.querySelector('select'), !r.querySelector('select').value);
+        });
+        ['q-citizen', 'q-rel', 'q-adult'].forEach(function (id) { need($(id), !yn(id)); });
+        qs.querySelectorAll('.quiz-q').forEach(function (q) { q.classList.toggle('missing', !!q.querySelector('.bad')); });
+        if (!bad.length) $('el-err').hidden = true; else if (show1) $('el-err').hidden = false;
+        return bad;
+      }
+      $('el-check').addEventListener('click', function () {
+        var bad = elCheck(true);
+        if (bad.length) { (bad[0].closest('.quiz-q') || bad[0]).scrollIntoView({ behavior: still0 ? 'auto' : 'smooth', block: 'center' }); return; }
+        var y = new Date().getFullYear(), age = prov.value === 'British Columbia' ? 19 : 18;
+        var kids = [].map.call(document.querySelectorAll('.child-row'), function (r) { return { name: r.querySelector('input').value.trim(), age: y - +r.querySelector('select').value }; });
+        var reasons = [];
+        if (yn('q-citizen') === 'no') reasons.push('The Advantage Plus Program is available to children who are Canadian citizens or permanent residents.');
+        if (yn('q-rel') === 'no') reasons.push('The Advantage Plus Program is available when the person applying is the child’s parent, grandparent or legal guardian.');
+        if (yn('q-adult') === 'no') reasons.push('The person applying must be ' + age + ' years of age or older.');
+        // Each child: a full sentence, then (if eligible) the same example as the CLB page: the smallest 10-year
+        // iA PAR Wealth policy ($25,000), girl figures for every child (Todd 2026-12-18), from the child's age.
+        var AP10 = [[65.99,7919,147789],[67.23,8068,141558],[68.47,8216,135571],[69.75,8370,129818],[71.03,8524,124936],[72.36,8683,120203],[73.6,8832,115615],[74.86,8983,111333],[76.12,9134,107176],[77.42,9290,103141],[78.73,9448,99407],[79.65,9558,95774],[80.55,9666,92241],[81.47,9776,88361],[82.42,9890,84591],[83.36,10003,80930],[85.09,10211,77701],[86.87,10424,74589],[88.69,10643,71588]];
+        function money(n) { return '$' + n.toLocaleString('en-CA'); }
+        function cents(n) { return '$' + n.toFixed(2); }
+        var html = '<h2 class="sec-title">Eligibility</h2>', anyOk = false;
+        if (reasons.length) html += reasons.map(function (r) { return '<p class="kid-line">' + r + '</p>'; }).join('');
+        else kids.forEach(function (c) {
+          var nm = esc(c.name), ok = c.age >= 0 && c.age <= 18; anyOk = anyOk || ok;
+          if (!ok) { html += '<div class="kid-result"><p class="kid-line">' + nm + ' is not eligible for the Advantage Plus Program, which is available to children aged 18 or under.</p></div>'; return; }
+          var f = AP10[c.age];
+          html += '<div class="kid-result"><p class="kid-line">' + nm + ' is eligible for the Advantage Plus Program.</p>' +
+            '<div class="example"><p class="ex-label">' + nm + ', age ' + (c.age ? c.age : 'under 1') + '</p>' +
+            '<div class="ex-row"><span>Monthly contribution</span><span>' + cents(f[0]) + '</span></div>' +
+            '<div class="ex-row"><span>Contribution period</span><span>10 years</span></div>' +
+            '<div class="ex-row"><span>Total contributions</span><span>' + money(f[1]) + '</span></div>' +
+            '<div class="ex-row"><span>Projected value at 65</span><span>' + money(f[2]) + '</span></div></div></div>';
+        });
+        if (anyOk) html += '<p class="hint ap-fine">Projected values are based on the current dividend scale and are not guaranteed.</p>';
+        if (!anyOk) html += '<p class="el-end-p">Thank you for checking your eligibility.</p><a class="btn btn-wide" href="/">Return to the home page</a>';
+        out.innerHTML = html; show(res, true); show(info, anyOk);
+        out.focus({ preventScroll: true });
+        setTimeout(function () { res.scrollIntoView({ block: 'start', behavior: still0 ? 'auto' : 'smooth' }); }, still0 ? 0 : 450);
+      });
       var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       // Continue opens the next step under the questions; the answers stay where they are.
       function openNext(instant) {
@@ -559,6 +689,7 @@
           province: val('province'),
           children: [].map.call(document.querySelectorAll('.child-row'), function (r) { return { name: r.querySelector('input').value.trim(), year: r.querySelector('select').value }; }),
           firstName: val('first-name'), lastName: val('last-name'), email: val('email'), phone: val('phone'),
+          citizen: yn('q-citizen'), relationship: yn('q-rel'), adult: yn('q-adult'),
           website: val('website')
         };
       }
@@ -649,7 +780,7 @@
       }
       function drawTimes() {
         if (!picked || !byDay[picked]) { timesEl.innerHTML = '<p class="bk-empty">Choose a day to see the available times.</p>'; return; }
-        timesEl.innerHTML = '<h3>' + dayName(picked) + '</h3><p class="bk-sub">' + len + '-minute session on Zoom</p><div class="bk-list">' +
+        timesEl.innerHTML = '<h3>' + dayName(picked) + '</h3><p class="bk-sub">' + len + '-minute session on Zoom. Choose a time, then press <strong>Confirm</strong> to book it.</p><div class="bk-list">' +
           byDay[picked].map(function (s) {
             var on = chosen === s.ms;
             return '<div class="bk-row' + (on ? ' on' : '') + '"><button type="button" class="bk-time" data-ms="' + s.ms + '" aria-pressed="' + on + '">' + clock(s.m) + '</button>' +
