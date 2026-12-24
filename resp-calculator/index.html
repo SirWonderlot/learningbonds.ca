@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=3">
   <link rel="stylesheet" href="/assets/style.css?v=28">
   <style>
-    .rc { padding: 1.75rem 0 3rem; }
+    .rc { padding-top: 1.75rem; padding-bottom: 3rem; }
     .rc h1 { margin: 0 0 .25rem; font-size: clamp(1.8rem, 3.5vw, 2.3rem); }
     .rc-sub { margin: 0 0 1.5rem; color: var(--muted); max-width: none; }
     .rc-grid { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 1.5rem; align-items: start; }
@@ -72,6 +72,8 @@
     .rc-key { margin: .5rem 0 0; font-size: .9rem; color: var(--muted); max-width: none; }
     .rc-key span { display: inline-block; width: .9em; height: .9em; background: var(--note-bg); border: 1px solid var(--note-line); border-radius: 2px; vertical-align: -.1em; margin-right: .35rem; }
 
+    /* The logo lines up with the calculator's left edge (Todd 2026-12-23): the header is as wide as the calculator */
+    .site-header .wrap { max-width: var(--max); }
     .rc-foot { margin-top: 1.25rem; font-size: .88rem; color: var(--muted); max-width: none; line-height: 1.5; }
   </style>
 </head>
@@ -478,5 +480,16 @@
     render();
   })();
   </script>
+<script>
+  // Opened from the dashboard (?fit): the whole calculator shows in the window without scrolling (Todd 2026-12-23).
+  // If it is taller than the window, it is shown slightly smaller so it all fits.
+  if (/[?&]fit\b/.test(location.search)) addEventListener('load', function () {
+    var el = document.documentElement, fits = function () { return el.scrollHeight <= innerHeight; };
+    if (fits()) return;
+    var lo = 0.6, hi = 1;
+    for (var i = 0; i < 8; i++) { var z = (lo + hi) / 2; document.body.style.zoom = z; if (fits()) lo = z; else hi = z; }
+    document.body.style.zoom = lo;
+  });
+</script>
 </body>
 </html>
