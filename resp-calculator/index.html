@@ -105,15 +105,15 @@
           <small>Grant room builds up from the year they are born, even without an RESP.</small>
           <p class="rc-err"></p>
         </div>
-        <div class="rc-field" id="f-fam">
-          <label for="fam">Family net income</label>
-          <div class="rc-money"><input id="fam" type="text" inputmode="numeric" value="50,000"></div>
-          <small>Their parents’ net income, both added together.</small>
-        </div>
         <div class="rc-field" id="f-kids">
           <label for="kids">Children under 18 in the family</label>
           <select id="kids"></select>
           <small>The Canada Learning Bond income limit depends on the number of children.</small>
+        </div>
+        <div class="rc-field" id="f-fam">
+          <label for="fam">Family net income</label>
+          <select id="fam"></select>
+          <small>Their parents’ net income, both added together.</small>
         </div>
 
         <h2>Contributions</h2>
@@ -231,6 +231,27 @@
     var kidOpts = '';
     for (var k = 1; k <= 16; k++) kidOpts += '<option value="' + k + '">' + k + '</option>';
     $('kids').innerHTML = kidOpts;
+
+    // Family net income is chosen from ranges. The ranges break where the additional grant changes (20%, 10%, none)
+    // and where the Canada Learning Bond stops, which depends on the number of children (Todd 2026-12-24).
+    // Each option's value is the top of its range, so the projection uses an income inside it.
+    function famRanges(kids) {
+      var lim = L.bondIncome[Math.min(kids, 16)], bondTop = kids <= 3 ? lim : lim - 1;
+      var cuts = [L.extraHigh, L.extraLow, bondTop].filter(function (v, n, a) { return a.indexOf(v) === n; }).sort(function (a, b) { return a - b; });
+      var list = [], lo = 0;
+      cuts.forEach(function (c) { list.push({ lo: lo, hi: c, label: lo ? money(lo) + ' to ' + money(c) : money(c) + ' or less' }); lo = c + 1; });
+      list.push({ lo: lo, hi: lo, label: 'More than ' + money(lo - 1) });
+      return list;
+    }
+    // Rebuild the ranges for the number of children, keeping the income chosen before inside the new choice.
+    function setFam(prev) {
+      var list = famRanges(Number($('kids').value)), pick = list[0];
+      list.forEach(function (r) { if (prev >= r.lo) pick = r; });
+      $('fam').innerHTML = list.map(function (r) { return '<option value="' + r.hi + '">' + r.label + '</option>'; }).join('');
+      $('fam').value = String(pick.hi);
+    }
+    setFam(50000);
+    $('kids').addEventListener('change', function () { setFam(Number($('fam').value)); });
     $('opened').value = NOW;
 
     // Additional CESG rate on the first $500 contributed in a year.
@@ -470,7 +491,7 @@
     }
 
     // Money fields show commas when you leave them.
-    ['fam', 'contrib'].forEach(function (id) {
+    ['contrib'].forEach(function (id) {
       $(id).addEventListener('blur', function () { var n = num(this); this.value = n == null ? '' : Math.round(n).toLocaleString('en-CA'); });
     });
     $('form').addEventListener('input', render);
